@@ -4,3 +4,8 @@ __pycache__/
 *.tmp
 tmp-*
 outputs/**/tmp*/
+
+# Videos FFmpeg rebuilds locally without keys (make shots, make radio); only model outputs are committed.
+outputs/shots/*_kb-*.mp4
+outputs/shots/*_wanfit-*.mp4
+outputs/radio/*.mp4

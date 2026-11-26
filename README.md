@@ -11,8 +11,11 @@ make install        # uv creates .venv with Python 3.11 and the pinned requireme
 make film           # validate -> narration -> keyframes -> shots -> music -> assemble
 ```
 
-With `outputs/` from the repo, `make film` is all cache hits: no keys, no GPU, no network, and
-`runs.jsonl` gains no lines. The films land in `outputs/assemble/` (16:9 and 9:16, plus `.srt`).
+With `outputs/` from the repo, `make film` makes no model calls: no keys, no GPU, no network, and
+`runs.jsonl` gains no lines. Every model output is committed; the FFmpeg-only clips (Ken Burns and
+the retimed Wan clips) are rebuilt locally in a minute or two, and if your FFmpeg encodes them
+differently, the films are re-rendered too (about 4 minutes). The finished films are committed in
+`outputs/assemble/` (16:9 and 9:16, plus `.srt`).
 
 Requirements: [uv](https://docs.astral.sh/uv/) and FFmpeg built with libass (tested with FFmpeg 9.0).
 
@@ -70,7 +73,7 @@ story/                     story notes and the draft settings (script.json)
 pipeline/                  one script per stage; shared helpers in pipeline/common/
 kaggle_jobs/               scripts that run on Kaggle GPUs
 assets/fonts/              Abyssinica SIL (SIL Open Font License), for Amharic text in the film
-outputs/                   every generated file, committed
+outputs/                   every model output and the final films, committed (FFmpeg-only clips are rebuilt)
 runs.jsonl                 one line per model call
 smoke.json                 settings for make smoke and make smoke-gpu
 ```
