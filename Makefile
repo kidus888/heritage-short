@@ -3,7 +3,7 @@ PYTHON_VERSION := 3.11
 VENV := .venv
 PY := $(VENV)/bin/python
 
-.PHONY: help install lock smoke smoke-gpu validate draft narration radio keyframes shots shots-wan music assemble film
+.PHONY: help install lock smoke smoke-gpu validate draft narration radio keyframes shots shots-wan music assemble costs film
 
 help:
 	@echo "make install    create $(VENV) with Python $(PYTHON_VERSION) and the pinned requirements"
@@ -19,6 +19,7 @@ help:
 	@echo "make shots-wan  run Wan 2.2 on Kaggle for the shots in models.shots.params.wan_shots"
 	@echo "make music      ACE-Step 1.5 score candidates on Kaggle (pick one: models.music.params.chosen)"
 	@echo "make assemble   cut, mix, subtitles, -14 LUFS, end card; 16:9 and 9:16 in outputs/assemble/"
+	@echo "make costs      rebuild the tables in COSTS.md from runs.jsonl (no model calls)"
 	@echo "make film       validate -> narration -> keyframes -> shots -> music -> assemble"
 
 $(PY):
@@ -65,6 +66,9 @@ music: install
 
 assemble: install
 	$(PY) -m pipeline.assemble
+
+costs: install
+	$(PY) -m pipeline.costs
 
 # The whole pipeline. Every stage is cached, so a rerun after one edit redoes only what changed.
 film: validate narration keyframes shots music assemble

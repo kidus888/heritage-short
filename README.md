@@ -45,10 +45,15 @@ Edit `storyboard.json`, run `make validate`, then `make film`: only the stages w
 | `make shots-wan` | image-to-video for the shots in `models.shots.params.wan_shots` | Wan 2.2 TI2V-5B on a Kaggle T4 |
 | `make music` | three score candidates; pick one with `models.music.params.chosen` | ACE-Step 1.5 on a Kaggle T4 |
 | `make assemble` | cut, music cues and ducking, subtitles, end card, −14 LUFS, 16:9 and 9:16 | FFmpeg |
+| `make costs` | rebuild the tables in COSTS.md from `runs.jsonl` | local |
 
 Each stage also runs alone, e.g. `python -m pipeline.narration --shot s03`.
 
 ## How it works
+
+The full design is in [ARCHITECTURE.md](ARCHITECTURE.md); measured costs and free-tier limits are in
+[COSTS.md](COSTS.md). In short:
+
 
 - **Contract.** Prompts, seeds, model ids and parameters (including code and weight revisions for the
   Kaggle jobs) live in `storyboard.json`, never in the scripts.
@@ -75,6 +80,8 @@ kaggle_jobs/               scripts that run on Kaggle GPUs
 assets/fonts/              Abyssinica SIL (SIL Open Font License), for Amharic text in the film
 outputs/                   every model output and the final films, committed (FFmpeg-only clips are rebuilt)
 runs.jsonl                 one line per model call
+ARCHITECTURE.md            how the pipeline fits together
+COSTS.md                   latency, GPU time and list-price cost, generated from runs.jsonl
 smoke.json                 settings for make smoke and make smoke-gpu
 ```
 
