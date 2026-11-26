@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "storyboard.schema.json",
+  "title": "Heritage Short storyboard",
+  "description": "The only interface between pipeline stages. Prompts, seeds and model parameters live here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "models",
+    "shots",
+    "music",
+    "end_card"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "languages",
+        "fps",
+        "aspect_ratios",
+        "provenance",
+        "style_block",
+        "negative_style",
+        "lighting",
+        "characters"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Film title in English."
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "narration",
+            "subtitles"
+          ],
+          "properties": {
+            "narration": {
+              "const": "am"
+            },
+            "subtitles": {
+              "const": "en"
+            }
+          }
+        },
+        "fps": {
+          "const": 24
+        },
+        "aspect_ratios": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "provenance": {
+          "type": "string",
+          "description": "Where the story came from and whether it was checked with family."
+        },
+        "style_block": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One fixed visual style added to every image prompt, 20-50 words: medium, palette, texture, mood. Illustrated, not photoreal."
+        },
+        "negative_style": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What every image must avoid, e.g. photorealism, live action, text, letters, logos, watermarks."
+        },
+        "lighting": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One light direction and colour temperature shared by every shot, e.g. 'warm low sun from the left'."
+        },
+        "characters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "description"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "description": "Short lowercase id, e.g. grandmother."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Fixed visual description reused in every shot: age, build, clothing with colours, hair or head covering. Describe garments concretely instead of naming them."
+              }
+            }
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "translate",
+        "narration",
+        "keyframes",
+        "shots",
+        "music"
+      ],
+      "properties": {
+        "translate": {
+          "$ref": "#/$defs/model"
+        },
+        "narration": {
+          "$ref": "#/$defs/model"
+        },
+        "keyframes": {
+          "$ref": "#/$defs/model"
+        },
+        "shots": {
+          "$ref": "#/$defs/model"
+        },
+        "music": {
+          "$ref": "#/$defs/model"
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/shot"
+      }
+    },
+    "music": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption",
+        "bpm",
+        "keyscale",
+        "timesignature",
+        "instrumental",
+        "seed"
+      ],
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "ACE-Step caption: genre, mood, tempo feel and named instruments, sparse enough to sit under a voice. Instrumental only."
+        },
+        "bpm": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 300
+        },
+        "keyscale": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Key and scale, e.g. 'D minor'."
+        },
+        "timesignature": {
+          "enum": [
+            "2",
+            "3",
+            "4",
+            "6"
+          ],
+          "description": "Beats per bar: 2, 3, 4, or 6 (6/8)."
+        },
+        "instrumental": {
+          "const": true
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "end_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text_en",
+        "text_am",
+        "duration_s"
+      ],
+      "properties": {
+        "text_en": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A short closing line or dedication in English."
+        },
+        "text_am": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The same line in Amharic (Ethiopic script)."
+        },
+        "duration_s": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 3
+        },
+        "credits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 6,
+          "description": "Optional short lines for a credits card after the end card (for example the tools used)."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "model",
+        "fallback_models",
+        "params"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "gemini",
+            "cloudflare",
+            "kaggle",
+            "local"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fallback_models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "beat",
+        "reason",
+        "shot_size",
+        "camera_angle",
+        "camera_move",
+        "characters",
+        "image_prompt",
+        "motion_prompt",
+        "narration",
+        "music_cue",
+        "fallback",
+        "seed",
+        "duration_s"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^s[0-9]{2}$",
+          "description": "s01, s02, ... in order."
+        },
+        "beat": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What happens in the story at this moment, one sentence."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the audience needs this shot: what it makes them notice or feel."
+        },
+        "shot_size": {
+          "enum": [
+            "extreme wide",
+            "wide",
+            "full",
+            "medium",
+            "medium close-up",
+            "close-up",
+            "extreme close-up"
+          ]
+        },
+        "camera_angle": {
+          "enum": [
+            "eye-level",
+            "low-angle",
+            "high-angle",
+            "top-down",
+            "over-the-shoulder"
+          ]
+        },
+        "camera_move": {
+          "enum": [
+            "fixed",
+            "slow push in",
+            "slow pull out",
+            "slow pan left",
+            "slow pan right",
+            "slow tilt up",
+            "slow tracking"
+          ]
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids from meta.characters that appear in the shot; may be empty."
+        },
+        "image_prompt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Keyframe content in English, 20-60 words: subject, setting, composition. Describe objects and landscape concretely instead of naming them. No style words (the style block is added), no text or signs. Keep the subject centred so a vertical crop works."
+        },
+        "motion_prompt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Image-to-video prompt, 10-40 words: one slow primary action plus the camera move. Motion only, never fast, quick or sudden."
+        },
+        "narration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "am",
+            "en"
+          ],
+          "properties": {
+            "am": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Amharic voice-over for this shot in Ethiopic script: only words to be spoken, optionally <short pause> or <long pause>."
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "description": "English subtitle: a faithful translation of am, at most two lines of about 40 characters."
+            }
+          }
+        },
+        "music_cue": {
+          "enum": [
+            "none",
+            "enter",
+            "hold",
+            "build",
+            "peak",
+            "resolve",
+            "out"
+          ],
+          "description": "Spotting note: what the score does under this shot."
+        },
+        "fallback": {
+          "enum": [
+            "push_in",
+            "pull_out",
+            "pan_left",
+            "pan_right"
+          ],
+          "description": "Ken Burns move if image-to-video fails; vary it from shot to shot."
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duration_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Set by narration.py from the measured WAV length; null until then."
+        }
+      }
+    }
+  }
+}

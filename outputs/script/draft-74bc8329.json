@@ -1,0 +1,212 @@
+{
+  "meta": {
+    "title": "The Road to Dessie Market",
+    "style_block": "Warm hand-painted gouache illustration with soft brush textures, rich earthy pigments, amber and terracotta hues, warm painterly feel, expressive character art.",
+    "negative_style": "photorealism, live action, 3D render, digital CGI look, text, letters, logos, watermarks, sharp photography",
+    "lighting": "Warm golden sunrise light from the side with soft long shadows",
+    "characters": [
+      {
+        "id": "grandmother",
+        "description": "An elderly Ethiopian woman with dark skin, wearing a traditional textured off-white cotton shawl draped over her head and shoulders, slender build, calm posture."
+      },
+      {
+        "id": "father_as_boy",
+        "description": "An eight-year-old Ethiopian boy, dark skin, short curly black hair, wearing a simple beige woven tunic and shorts, barefoot."
+      },
+      {
+        "id": "donkey",
+        "description": "A small gray pack donkey carrying woven straw baskets tied with rope."
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "beat": "Dawn breaks over the highland hills as the journey begins.",
+      "reason": "Establishes the vastness of the landscape and the long road ahead.",
+      "shot_size": "extreme wide",
+      "camera_angle": "high-angle",
+      "camera_move": "slow push in",
+      "characters": [
+        "grandmother",
+        "father_as_boy",
+        "donkey"
+      ],
+      "image_prompt": "An extreme wide view of mist-shrouded green hills at dawn outside a highland village. A distant small silhouette of a woman leading a donkey and a small boy walking on a winding narrow dirt path. Centred composition.",
+      "motion_prompt": "The morning mist drifts slowly across the terraced green hills as the distant figures walk forward slowly. Camera pushes in gently.",
+      "narration": {
+        "am": "ከንጋቱ በፊት፣ ጭጋጉ ገና ከኮረብታው ሳይነሳ፣ አያቴ ጉዞዋን ትጀምራለች። ከአባቴ መንደር፣ ወደ ደሴ ገበያ የሚወስደው መንገድ ረጅም ነበር።",
+        "en": "Before dawn, while fog still clung to the hills, my grandmother would begin her journey. The road from her village to Dessie market was long."
+      },
+      "music_cue": "none",
+      "fallback": "push_in"
+    },
+    {
+      "id": "s02",
+      "beat": "The grandmother leads the packed donkey alongside her young son.",
+      "reason": "Shows the quiet bond and early morning determination of the mother and child.",
+      "shot_size": "wide",
+      "camera_angle": "eye-level",
+      "camera_move": "slow tracking",
+      "characters": [
+        "grandmother",
+        "father_as_boy",
+        "donkey"
+      ],
+      "image_prompt": "A grandmother seen from behind in a white cotton shawl walking alongside a loaded donkey on a dirt trail. Next to her, a young barefoot boy walks eagerly. Early soft sunrise filtering through trees. Centred composition.",
+      "motion_prompt": "The woman, small boy, and donkey walk slowly along the rural dirt trail. Camera tracks slowly alongside them.",
+      "narration": {
+        "am": "ቅቤና እንቁላል የጫነውን አህያ እየነዳች፣ አባቴን በህፃንነቱ አስከትላ ትወጣለች። <short pause> ገና በማለዳው የቅዝቃዜ ወራት ነበር።",
+        "en": "Leading a donkey loaded with butter and eggs, she walked with my father when he was just a small boy. It was early morning in the cool season."
+      },
+      "music_cue": "enter",
+      "fallback": "pan_right"
+    },
+    {
+      "id": "s03",
+      "beat": "Walking past tall eucalyptus trees and terraced fields.",
+      "reason": "Emphasizes the passage of time and physical effort of the journey.",
+      "shot_size": "wide",
+      "camera_angle": "low-angle",
+      "camera_move": "slow pan right",
+      "characters": [
+        "grandmother",
+        "father_as_boy"
+      ],
+      "image_prompt": "Tall eucalyptus trees framing a narrow trail along steep green agricultural terraces. A young boy in a simple beige tunic walks close to his mother figure whose shadow stretches forward. Centred view.",
+      "motion_prompt": "Eucalyptus leaves rustle gently in the morning breeze while the travelers walk along the terrace path. Camera pans slowly right.",
+      "narration": {
+        "am": "በባህር ዛፍ ጫካዎችና በደረጃ እርሻዎች መካከል ለግማሽ ቀን ተጓዙ። አባቴ የእናቱን እግር አሻራ እየተከተለ አብሯት ይצעድ ነበር።",
+        "en": "They walked for half a day past eucalyptus groves and terraced fields. My father stepped carefully in his mother's footsteps."
+      },
+      "music_cue": "hold",
+      "fallback": "pan_left"
+    },
+    {
+      "id": "s04",
+      "beat": "The grandmother offers silent encouragement to her tired son.",
+      "reason": "Highlights maternal warmth and emotional perseverance.",
+      "shot_size": "medium",
+      "camera_angle": "eye-level",
+      "camera_move": "slow push in",
+      "characters": [
+        "grandmother",
+        "father_as_boy"
+      ],
+      "image_prompt": "Medium shot focusing on the young boy looking up with tired eyes toward his grandmother. Only her weathered hand resting reassuringly on his shoulder is visible. Warm golden morning sunlight.",
+      "motion_prompt": "The young boy smiles slightly as a weathered hand gently pats his shoulder while walking. Camera pushes in slowly.",
+      "narration": {
+        "am": "መንገዱ አቧራማና አቀበታማ ቢሆንም፣ <short pause> አያቴ ከጎኑ ሆና ብርታት ትሆነው ነበር። አላማዋ አንድ ብቻ ነበር፤ ወደ ገበያ መድረስ።",
+        "en": "Though the road was steep and dusty, my grandmother stayed by his side. She had one single purpose: reaching the market."
+      },
+      "music_cue": "hold",
+      "fallback": "push_in"
+    },
+    {
+      "id": "s05",
+      "beat": "Arrival at the vibrant Dessie market.",
+      "reason": "Introduces the sensory destination after the long walk.",
+      "shot_size": "wide",
+      "camera_angle": "high-angle",
+      "camera_move": "slow tilt up",
+      "characters": [
+        "grandmother",
+        "father_as_boy",
+        "donkey"
+      ],
+      "image_prompt": "A bustling open-air market in a mountain town filled with colorful woven baskets, clay pottery, and crowd silhouettes. The grandmother sits near her donkey, unpacking fresh goods. Centred composition.",
+      "motion_prompt": "Soft ambient movement of marketgoers passing in the foreground as the grandmother carefully unloads her clay pots. Camera tilts up slowly.",
+      "narration": {
+        "am": "ደሴ ገበያ ሲደርሱ ህዝቡና ቀለሙ ተደባልቋል። <short pause> እሷ ግን የያዘችውን የገጠር እቃ በጥንቃቄ አውርዳ ተቀመጠች።",
+        "en": "When they reached Dessie market, colors and crowds mixed together. She carefully set down the goods she brought from the countryside."
+      },
+      "music_cue": "build",
+      "fallback": "pull_out"
+    },
+    {
+      "id": "s06",
+      "beat": "Selling all the butter and eggs to earn coin.",
+      "reason": "Establishes the reward for their hard morning labor.",
+      "shot_size": "medium close-up",
+      "camera_angle": "over-the-shoulder",
+      "camera_move": "fixed",
+      "characters": [
+        "grandmother"
+      ],
+      "image_prompt": "Over the shoulder shot of the grandmother's hands carefully exchanging clay pots of fresh butter and eggs for copper coins with a market buyer. Centred composition, warm lighting.",
+      "motion_prompt": "Hands slowly hand over a clay pot and receive coins in return. Camera stays fixed in a calm moment.",
+      "narration": {
+        "am": "ያመጣችውን ቅቤና እንቁላል ሙሉ በሙሉ ሸጠች። በእጇ የገባው ሳንቲም ለቀናት የደከመችበት የላቧ ፍሬ ነበር።",
+        "en": "She sold every bit of butter and eggs she carried. The coins in her hand were the sweet fruit of her hard labor."
+      },
+      "music_cue": "build",
+      "fallback": "push_in"
+    },
+    {
+      "id": "s07",
+      "beat": "She buys an exercise book and pencil instead of cloth.",
+      "reason": "The emotional turning point: choosing her son's future over her own needs.",
+      "shot_size": "close-up",
+      "camera_angle": "eye-level",
+      "camera_move": "slow push in",
+      "characters": [
+        "father_as_boy"
+      ],
+      "image_prompt": "Close-up of a simple paper exercise book and a wooden pencil being handed into the small, expectant hands of the young boy. The boy's face lights up with wonder. Centred view.",
+      "motion_prompt": "A hand places a paper notebook and pencil into the boy's hands, his fingers gently clutching them. Camera pushes in slowly.",
+      "narration": {
+        "am": "ለራሷ አዲስ የሀበሻ ቀሚስ ጨርቅ ከመግዛት ይልቅ፣ <long pause> ለእሱ አንድ ደብተርና እርሳስ ገዛችለት።",
+        "en": "Instead of buying new cloth for herself, she bought him an exercise book and a pencil."
+      },
+      "music_cue": "peak",
+      "fallback": "push_in"
+    },
+    {
+      "id": "s08",
+      "beat": "Walking back home, the boy clutches his new book proudly.",
+      "reason": "Shows the immediate spark of hope and legacy of literacy.",
+      "shot_size": "medium",
+      "camera_angle": "eye-level",
+      "camera_move": "slow tracking",
+      "characters": [
+        "grandmother",
+        "father_as_boy"
+      ],
+      "image_prompt": "The young boy walking back on the mountain path late in the afternoon, proudly hugging the notebook tightly against his chest beside his grandmother's side profile. Centred composition.",
+      "motion_prompt": "The boy walks happily holding his new notebook while the golden late afternoon light shines on them. Camera tracks slowly alongside.",
+      "narration": {
+        "am": "ያቺ ትንሽ ደብተር የቤተሰባችንን ታሪክ ለወደፊት ቀየረችው። አባቴ በቤተሰባችን የመጀመሪያው ማንበብና መጻፍ የቻለ ሰው ሆነ።",
+        "en": "That small notebook changed our family story. My father became the first in our family to read and write."
+      },
+      "music_cue": "resolve",
+      "fallback": "pan_right"
+    },
+    {
+      "id": "s09",
+      "beat": "The grandchild writes at a modern desk, honoring the past.",
+      "reason": "Connects the historic sacrifice directly to the storyteller's gratitude.",
+      "shot_size": "medium close-up",
+      "camera_angle": "over-the-shoulder",
+      "camera_move": "slow pull out",
+      "characters": [],
+      "image_prompt": "An over-the-shoulder shot of a hand writing beautiful script onto a paper journal at a wooden desk by a window overlooking quiet green hills. Warm light softly illuminating the page.",
+      "motion_prompt": "A hand glides slowly across paper writing elegant letterforms. Camera pulls back gently to reveal the window view.",
+      "narration": {
+        "am": "ዛሬ እኔ የምጽፈው እያንዳንዱ ቃልና አረፍተ ነገር፣ <short pause> በዚያች ጥንታዊ የመንገድ አቧራ ላይ ነው የጀመረው።",
+        "en": "Every word and sentence I write today began on that dusty old road."
+      },
+      "music_cue": "out",
+      "fallback": "pull_out"
+    }
+  ],
+  "music": {
+    "caption": "Quiet nostalgic Ethiopian acoustic music with delicate krar plucks, warm acoustic guitar, and soft wooden flute melodies, sparse and contemplative.",
+    "bpm": 72,
+    "keyscale": "A pentatonic",
+    "timesignature": "4"
+  },
+  "end_card": {
+    "text_en": "Dedicated to those who walked before us so we could learn to write.",
+    "text_am": "እኛ መጻፍ እንድንማር አስቀድመው ለተጓዙልን ሁሉ ታስቦ የተዘጋጀ።"
+  }
+}

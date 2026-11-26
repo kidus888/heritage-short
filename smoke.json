@@ -1,0 +1,32 @@
+{
+  "text": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "fallback_models": ["gemini-3.6-flash"],
+    "seed": 7,
+    "params": {"thinking_level": "low"},
+    "prompt": "Translate this Amharic sentence into natural English. Reply with the translation only.\n\nሰላም፣ ይህ የቤተሰባችን ታሪክ ነው።"
+  },
+  "tts": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash-tts",
+    "seed": null,
+    "params": {"voice": "Kore", "style": "warm and unhurried, like a storyteller", "mime_type": "audio/wav"},
+    "prompt": "ሰላም፣ ይህ የቤተሰባችን ታሪክ ነው።"
+  },
+  "image": {
+    "provider": "cloudflare",
+    "model": "@cf/black-forest-labs/flux-2-klein-4b",
+    "seed": 42,
+    "params": {"width": 1024, "height": 576},
+    "prompt": "A traditional clay coffee pot (jebena) on a woven straw mat beside a small charcoal brazier, thin steam rising, warm morning light through a window, cinematic film still, shallow depth of field"
+  },
+  "gpu": {
+    "provider": "kaggle",
+    "model": "NvidiaTeslaT4",
+    "fallback_models": ["NvidiaL4X1", "NvidiaL4"],
+    "seed": null,
+    "params": {"slug": "heritage-short-gpu-check", "timeout_s": 900, "queue_timeout_s": 300, "internet": true},
+    "prompt": "kaggle_jobs/gpu_check.py"
+  }
+}

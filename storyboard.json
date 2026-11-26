@@ -1,0 +1,364 @@
+{
+  "meta": {
+    "title": "The Road to Dessie Market",
+    "style_block": "Warm hand-painted gouache illustration with soft brush textures, rich earthy pigments, amber and terracotta hues, warm painterly feel, expressive character art.",
+    "negative_style": "photorealism, live action, 3D render, digital CGI look, text, letters, logos, watermarks, sharp photography",
+    "lighting": "Warm, low golden sunlight from the left, with soft long shadows",
+    "characters": [
+      {
+        "id": "grandmother",
+        "description": "A young Ethiopian mother in her early thirties, dark skin, slender build, upright and calm, wearing a long off-white cotton dress and a textured off-white cotton shawl draped over her head and shoulders."
+      },
+      {
+        "id": "father_as_boy",
+        "description": "An eight-year-old Ethiopian boy, dark skin, short curly black hair, wearing a simple beige woven tunic and shorts, barefoot."
+      },
+      {
+        "id": "donkey",
+        "description": "A small gray pack donkey carrying woven straw baskets tied with rope."
+      }
+    ],
+    "languages": {
+      "narration": "am",
+      "subtitles": "en"
+    },
+    "fps": 24,
+    "aspect_ratios": [
+      "16:9",
+      "9:16"
+    ],
+    "provenance": "Story drafted by the coding agent from the title 'The Road to Dessie Market' and accepted as is; details not checked with family. See story/notes.md."
+  },
+  "models": {
+    "translate": {
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "fallback_models": [
+        "gemini-3.8-flash"
+      ],
+      "params": {
+        "thinking_level": "low"
+      }
+    },
+    "narration": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash-tts",
+      "fallback_models": [],
+      "params": {
+        "voice": "Sulafat",
+        "style": "warm, calm and unhurried storytelling",
+        "mime_type": "audio/wav"
+      }
+    },
+    "keyframes": {
+      "provider": "cloudflare",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "fallback_models": [],
+      "params": {
+        "width": 1280,
+        "height": 704,
+        "prompt": "{image_prompt} {cast} Light: {lighting}. Style: {style}",
+        "cast_with_references": "The characters look exactly as in the reference images (same face, build, clothes and colours); take their pose, size and setting from this description, not from the references. {descriptions}",
+        "cast_without_references": "",
+        "no_references_for": [
+          "extreme wide"
+        ],
+        "reference": {
+          "width": 512,
+          "height": 512,
+          "prompt": "A single full-figure character illustration: {description} Standing, three-quarter view, alone on a plain warm off-white background, nothing else in the frame. Light: {lighting}. Style: {style}",
+          "seeds": {
+            "grandmother": 301,
+            "father_as_boy": 302,
+            "donkey": 303
+          }
+        }
+      }
+    },
+    "shots": {
+      "provider": "kaggle",
+      "model": "Wan2.2-TI2V-5B",
+      "fallback_models": [],
+      "params": {
+        "size": "1280*704",
+        "frame_num": 121,
+        "sample_steps": 30,
+        "fallback_max_area": 506880,
+        "dtype": "float16",
+        "prompt": "{motion_prompt} {style}",
+        "negative_prompt": "色调艳丽，过曝，静态，细节模糊不清，字幕，文字，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，三条腿，倒着走，photorealistic, live action, 3D render, fast motion, camera shake",
+        "wan_shots": [
+          "s02",
+          "s05"
+        ],
+        "code": {
+          "repo": "https://github.com/Wan-Video/Wan2.2",
+          "commit": "1ea34ff48f87168174e12956e200b1d908b1c5ff"
+        },
+        "weights": {
+          "repo": "Wan-AI/Wan2.2-TI2V-5B",
+          "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e"
+        },
+        "kaggle": {
+          "accelerator": "NvidiaTeslaT4",
+          "slug": "heritage-short-wan",
+          "timeout_s": 14400,
+          "queue_timeout_s": null
+        },
+        "ken_burns": {
+          "zoom": 1.12,
+          "upscale": 4
+        }
+      }
+    },
+    "music": {
+      "provider": "kaggle",
+      "model": "acestep-v15-turbo",
+      "fallback_models": [],
+      "params": {
+        "batch_size": 3,
+        "inference_steps": 8,
+        "config_path": "acestep-v15-turbo",
+        "extra_s": 8,
+        "code": {
+          "repo": "https://github.com/ACE-Step/ACE-Step-1.5",
+          "commit": "ca1e85fe9430179831e6bc6be790c332190a3866"
+        },
+        "weights": {
+          "repo": "ACE-Step/Ace-Step1.5",
+          "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+          "folders": [
+            "acestep-v15-turbo",
+            "vae",
+            "Qwen3-Embedding-0.6B"
+          ]
+        },
+        "kaggle": {
+          "accelerator": "NvidiaTeslaT4",
+          "slug": "heritage-short-music",
+          "timeout_s": 5400,
+          "queue_timeout_s": null
+        },
+        "chosen": null
+      }
+    }
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "beat": "Dawn breaks over the highland hills as the journey begins.",
+      "reason": "Establishes the vastness of the landscape and the long road ahead.",
+      "shot_size": "extreme wide",
+      "camera_angle": "high-angle",
+      "camera_move": "slow push in",
+      "characters": [
+        "grandmother",
+        "father_as_boy",
+        "donkey"
+      ],
+      "image_prompt": "An extreme wide view of mist-shrouded green hills at dawn above an Ethiopian highland village of round huts with conical thatched roofs among eucalyptus trees. Far away on a winding narrow dirt path, three tiny distant figures: a woman in white, a small boy and a gray donkey with baskets. Centred composition.",
+      "motion_prompt": "The morning mist drifts slowly across the terraced green hills as the distant figures walk forward slowly. Camera pushes in gently.",
+      "narration": {
+        "am": "ገና ሳይነጋ፣ ጭጋጉ ከኮረብታው ሳይነሳ፣ አያቴ ከመንደሯ ወደ ደሴ ገበያ ጉዞ ጀመረች።",
+        "en": "Before dawn, while the fog still lay on the hills, my grandmother set out from her village for Dessie market."
+      },
+      "music_cue": "none",
+      "fallback": "push_in",
+      "seed": 101,
+      "duration_s": 9.88
+    },
+    {
+      "id": "s02",
+      "beat": "The grandmother leads the packed donkey alongside her young son.",
+      "reason": "Shows the quiet bond and early morning determination of the mother and child.",
+      "shot_size": "wide",
+      "camera_angle": "eye-level",
+      "camera_move": "slow tracking",
+      "characters": [
+        "grandmother",
+        "father_as_boy",
+        "donkey"
+      ],
+      "image_prompt": "A young woman in a white cotton shawl, seen from behind, walks alongside a loaded donkey on a dirt trail. Next to her, a small barefoot boy walks eagerly. Soft early sunlight filters through the trees. Centred composition.",
+      "motion_prompt": "The woman, small boy, and donkey walk slowly along the rural dirt trail. Camera tracks slowly alongside them.",
+      "narration": {
+        "am": "ቅቤና እንቁላል የጫነውን አህያ እየነዳች፣ ገና ልጅ የነበረውን አባቴን ይዛ ሄደች።",
+        "en": "She led a donkey loaded with butter and eggs, and took my father, then a small boy."
+      },
+      "music_cue": "enter",
+      "fallback": "pan_right",
+      "seed": 102,
+      "duration_s": 8.39
+    },
+    {
+      "id": "s03",
+      "beat": "Walking past tall eucalyptus trees and terraced fields.",
+      "reason": "Emphasizes the passage of time and physical effort of the journey.",
+      "shot_size": "wide",
+      "camera_angle": "low-angle",
+      "camera_move": "slow pan right",
+      "characters": [
+        "grandmother",
+        "father_as_boy"
+      ],
+      "image_prompt": "Tall eucalyptus trees framing a narrow trail along steep green agricultural terraces. A young boy in a simple beige tunic walks close to his mother, whose shadow stretches forward. Centred view.",
+      "motion_prompt": "Eucalyptus leaves rustle gently in the morning breeze while the travelers walk along the terrace path. Camera pans slowly right.",
+      "narration": {
+        "am": "በባህር ዛፍ ጫካዎችና በደረጃ እርሻዎች መካከል ለግማሽ ቀን ተጓዙ።",
+        "en": "They walked for half a day past eucalyptus groves and terraced fields."
+      },
+      "music_cue": "hold",
+      "fallback": "pan_left",
+      "seed": 103,
+      "duration_s": 7.83
+    },
+    {
+      "id": "s04",
+      "beat": "The grandmother offers silent encouragement to her tired son.",
+      "reason": "Highlights maternal warmth and emotional perseverance.",
+      "shot_size": "medium",
+      "camera_angle": "eye-level",
+      "camera_move": "slow push in",
+      "characters": [
+        "grandmother",
+        "father_as_boy"
+      ],
+      "image_prompt": "On the steep, dusty mountain path with eucalyptus trees behind, medium shot of the young boy looking up with tired eyes while his mother's hand rests reassuringly on his shoulder. Warm golden morning sunlight.",
+      "motion_prompt": "The young boy smiles slightly as his mother's hand gently pats his shoulder while they walk. Camera pushes in slowly.",
+      "narration": {
+        "am": "መንገዱ አቀበታማና አቧራማ ነበር፤ <short pause> ሲደክመው ግን እናቱ ከጎኑ ነበረች።",
+        "en": "The road was steep and dusty, but when he grew tired, his mother was beside him."
+      },
+      "music_cue": "hold",
+      "fallback": "push_in",
+      "seed": 104,
+      "duration_s": 9.64
+    },
+    {
+      "id": "s05",
+      "beat": "Arrival at the vibrant Dessie market.",
+      "reason": "Introduces the sensory destination after the long walk.",
+      "shot_size": "wide",
+      "camera_angle": "high-angle",
+      "camera_move": "slow tilt up",
+      "characters": [
+        "grandmother",
+        "father_as_boy",
+        "donkey"
+      ],
+      "image_prompt": "A busy open-air market in an Ethiopian highland town: low stalls with corrugated tin roofs on wooden poles, people in white cotton shawls, colourful woven baskets and clay pots on the ground, green hills behind. The woman in the white shawl sits beside her donkey, unpacking woven baskets of butter and eggs. Centred composition.",
+      "motion_prompt": "Marketgoers pass softly in the foreground as the woman carefully lifts the woven baskets off the donkey. Camera tilts up slowly.",
+      "narration": {
+        "am": "ደሴ ገበያ ሲደርሱ ህዝቡና ቀለሙ ተደባልቆ ነበር። <short pause> ቅርጫቶቿን አውርዳ ተቀመጠች።",
+        "en": "At Dessie market, crowds and colours mixed together. She unloaded her baskets and sat down."
+      },
+      "music_cue": "build",
+      "fallback": "pull_out",
+      "seed": 105,
+      "duration_s": 7.98
+    },
+    {
+      "id": "s06",
+      "beat": "Selling all the butter and eggs to earn coin.",
+      "reason": "Establishes the reward for their hard morning labor.",
+      "shot_size": "medium close-up",
+      "camera_angle": "over-the-shoulder",
+      "camera_move": "fixed",
+      "characters": [
+        "grandmother"
+      ],
+      "image_prompt": "At a busy open-air highland market with tin-roofed stalls, over-the-shoulder view from behind a buyer, an older Ethiopian farmer with dark skin and a grey beard wrapped in a white cotton shawl: the woman's hands pass him a small woven basket of butter and eggs and receive copper coins. Market stalls and baskets softly blurred behind. Centred composition, warm lighting.",
+      "motion_prompt": "Hands slowly pass over a small woven basket and receive coins in return. Camera stays fixed in a calm moment.",
+      "narration": {
+        "am": "ቅቤውንና እንቁላሉን በሙሉ ሸጠች። <short pause> በእጇ የገቡት ሳንቲሞች የላቧ ፍሬ ነበሩ።",
+        "en": "She sold all the butter and eggs. The coins in her hand were the fruit of her sweat."
+      },
+      "music_cue": "build",
+      "fallback": "pan_left",
+      "seed": 106,
+      "duration_s": 8.51
+    },
+    {
+      "id": "s07",
+      "beat": "She buys an exercise book and pencil instead of cloth.",
+      "reason": "The emotional turning point: choosing her son's future over her own needs.",
+      "shot_size": "close-up",
+      "camera_angle": "eye-level",
+      "camera_move": "slow push in",
+      "characters": [
+        "grandmother",
+        "father_as_boy"
+      ],
+      "image_prompt": "At the market, close-up of the young Ethiopian boy with dark skin receiving a closed paper exercise book with a plain cover and a wooden pencil from his mother's hand; only her hand and the edge of her white cotton shawl are in frame. His face lights up with wonder. Tin-roofed market stalls softly blurred behind. Centred view.",
+      "motion_prompt": "A hand places a paper notebook and pencil into the boy's hands, his fingers gently clutching them. Camera pushes in slowly.",
+      "narration": {
+        "am": "ለራሷ አዲስ ጨርቅ ከመግዛት ይልቅ፣ <long pause> ለእሱ ደብተርና እርሳስ ገዛችለት።",
+        "en": "Instead of buying new cloth for herself, she bought him an exercise book and a pencil."
+      },
+      "music_cue": "peak",
+      "fallback": "push_in",
+      "seed": 107,
+      "duration_s": 8.23
+    },
+    {
+      "id": "s08",
+      "beat": "Walking back home, the boy clutches his new book proudly.",
+      "reason": "Shows the immediate spark of hope and legacy of literacy.",
+      "shot_size": "medium",
+      "camera_angle": "eye-level",
+      "camera_move": "slow tracking",
+      "characters": [
+        "grandmother",
+        "father_as_boy"
+      ],
+      "image_prompt": "The young boy walking home on the mountain path, proudly hugging the notebook against his chest, beside his mother seen in side profile. Centred composition.",
+      "motion_prompt": "The boy walks happily holding his new notebook in warm golden light. Camera tracks slowly alongside.",
+      "narration": {
+        "am": "አባቴ ከቤተሰባችን ማንበብና መጻፍ የቻለ የመጀመሪያው ሰው ሆነ።",
+        "en": "My father became the first in our family to read and write."
+      },
+      "music_cue": "resolve",
+      "fallback": "pan_right",
+      "seed": 108,
+      "duration_s": 6.91
+    },
+    {
+      "id": "s09",
+      "beat": "Today: a pencil resting on an open notebook at the grandchild's desk.",
+      "reason": "Connects the historic sacrifice directly to the storyteller's gratitude.",
+      "shot_size": "medium close-up",
+      "camera_angle": "over-the-shoulder",
+      "camera_move": "slow pull out",
+      "characters": [],
+      "image_prompt": "Over-the-shoulder view of a wooden desk by a window overlooking quiet green hills. A wooden pencil rests on an open notebook with blank pages. Warm light falls softly on the paper.",
+      "motion_prompt": "Warm light shifts slowly across the blank pages. Camera pulls back gently to reveal the window view.",
+      "narration": {
+        "am": "ዛሬ የምጽፈው እያንዳንዱ ቃል፣ <short pause> በዚያ አቧራማ መንገድ ላይ ነው የጀመረው።",
+        "en": "Every word I write today began on that dusty road."
+      },
+      "music_cue": "out",
+      "fallback": "pull_out",
+      "seed": 109,
+      "duration_s": 7.79
+    }
+  ],
+  "music": {
+    "caption": "Quiet nostalgic Ethiopian acoustic music with delicate krar plucks, warm acoustic guitar, and soft wooden flute melodies, sparse and contemplative.",
+    "bpm": 72,
+    "keyscale": "A minor",
+    "timesignature": "4",
+    "instrumental": true,
+    "seed": 7
+  },
+  "end_card": {
+    "text_en": "Dedicated to those who walked before us so we could learn to write.",
+    "text_am": "እኛ መጻፍ እንድንማር አስቀድመው ለተጓዙልን ሁሉ ታስቦ የተዘጋጀ።",
+    "duration_s": 2.5,
+    "credits": [
+      "Made with generative AI tools",
+      "Script and translation: Gemini  ·  Voice: Gemini TTS",
+      "Images: FLUX.2 [klein] 4B  ·  Motion: Wan 2.2 and FFmpeg",
+      "Music: ACE-Step 1.5"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+[{"stream_name":"stdout","time":12.239896492,"data":"{\n"}
+,{"stream_name":"stdout","time":12.239930618,"data":"  \"python\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":12.239935464,"data":"  \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":12.23993954,"data":"  \"cuda\": \"13.0\",\n"}
+,{"stream_name":"stdout","time":12.239943237,"data":"  \"cuda_available\": true,\n"}
+,{"stream_name":"stdout","time":12.23994715,"data":"  \"gpus\": [\n"}
+,{"stream_name":"stdout","time":12.239950837,"data":"    {\n"}
+,{"stream_name":"stdout","time":12.239954317,"data":"      \"name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":12.239958058,"data":"      \"vram_gb\": 15.6,\n"}
+,{"stream_name":"stdout","time":12.239961544,"data":"      \"compute_capability\": \"7.5\"\n"}
+,{"stream_name":"stdout","time":12.23996554,"data":"    },\n"}
+,{"stream_name":"stdout","time":12.239969357,"data":"    {\n"}
+,{"stream_name":"stdout","time":12.239972865,"data":"      \"name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":12.239976503,"data":"      \"vram_gb\": 15.6,\n"}
+,{"stream_name":"stdout","time":12.239980112,"data":"      \"compute_capability\": \"7.5\"\n"}
+,{"stream_name":"stdout","time":12.239983576,"data":"    }\n"}
+,{"stream_name":"stdout","time":12.239986881,"data":"  ],\n"}
+,{"stream_name":"stdout","time":12.239990597,"data":"  \"bf16_supported\": true,\n"}
+,{"stream_name":"stdout","time":12.239994379,"data":"  \"fp16_tflops\": 22.9,\n"}
+,{"stream_name":"stdout","time":12.239997636,"data":"  \"bf16_tflops\": 2.3,\n"}
+,{"stream_name":"stdout","time":12.240001152,"data":"  \"nvidia_smi\": \"Tesla T4, 15360 MiB, 580.178.04\\nTesla T4, 15360 MiB, 580.178.04\",\n"}
+,{"stream_name":"stdout","time":12.240004665,"data":"  \"env_accelerator\": {\n"}
+,{"stream_name":"stdout","time":12.240008044,"data":"    \"NVIDIA_VISIBLE_DEVICES\": \"all\",\n"}
+,{"stream_name":"stdout","time":12.24001372,"data":"    \"NVIDIA_REQUIRE_CUDA\": \"cuda\u003e=13.0 brand=unknown,driver\u003e=535,driver\u003c536 brand=grid,driver\u003e=535,driver\u003c536 brand=tesla,driver\u003e=535,driver\u003c536 brand=nvidia,driver\u003e=535,driver\u003c536 brand=quadro,driver\u003e=535,driver\u003c536 brand=quadrortx,driver\u003e=535,driver\u003c536 brand=nvidiartx,driver\u003e=535,driver\u003c536 brand=vapps,driver\u003e=535,driver\u003c536 brand=vpc,driver\u003e=535,driver\u003c536 brand=vcs,driver\u003e=535,driver\u003c536 brand=vws,driver\u003e=535,driver\u003c536 brand=cloudgaming,driver\u003e=535,driver\u003c536 brand=unknown,driver\u003e=550,driver\u003c551 brand=grid,driver\u003e=550,driver\u003c551 brand=tesla,driver\u003e=550,driver\u003c551 brand=nvidia,driver\u003e=550,driver\u003c551 brand=quadro,driver\u003e=550,driver\u003c551 brand=quadrortx,driver\u003e=550,driver\u003c551 brand=nvidiartx,driver\u003e=550,driver\u003c551 brand=vapps,driver\u003e=550,driver\u003c551 brand=vpc,driver\u003e=550,driver\u003c551 brand=vcs,driver\u003e=550,driver\u003c551 brand=vws,driver\u003e=550,driver\u003c551 brand=cloudgaming,driver\u003e=550,driver\u003c551 brand=unknown,driver\u003e=565,driver\u003c566 brand=grid,driver\u003e=565,driver\u003c566 brand=tesla,driver\u003e=565,driver\u003c566 brand=nvidia,driver\u003e=565,driver\u003c566 brand=quadro,driver\u003e=565,driver\u003c566 brand=quadrortx,driver\u003e=565,driver\u003c566 brand=nvidiartx,driver\u003e=565,driver\u003c566 brand=vapps,driver\u003e=565,driver\u003c566 brand=vpc,driver\u003e=565,driver\u003c566 brand=vcs,driver\u003e=565,driver\u003c566 brand=vws,driver\u003e=565,driver\u003c566 brand=cloudgaming,driver\u003e=565,driver\u003c566 brand=unknown,driver\u003e=570,driver\u003c571 brand=grid,driver\u003e=570,driver\u003c571 brand=tesla,driver\u003e=570,driver\u003c571 brand=nvidia,driver\u003e=570,driver\u003c571 brand=quadro,driver\u003e=570,driver\u003c571 brand=quadrortx,driver\u003e=570,driver\u003c571 brand=nvidiartx,driver\u003e=570,driver\u003c571 brand=vapps,driver\u003e=570,driver\u003c571 brand=vpc,driver\u003e=570,driver\u003c571 brand=vcs,driver\u003e=570,driver\u003c571 brand=vws,driver\u003e=570,driver\u003c571 brand=cloudgaming,driver\u003e=570,driver\u003c571 brand=unknown,driver\u003e=575,driver\u003c576 brand=grid,driver\u003e=575,driver\u003c576 brand=tesla,driver\u003e=575,driver\u003c576 brand=nvidia,driver\u003e=575,driver\u003c576 brand=quadro,driver\u003e=575,driver\u003c576 brand=quadrortx,driver\u003e=575,driver\u003c576 brand=nvidiartx,driver\u003e=575,driver\u003c576 brand=vapps,driver\u003e=575,driver\u003c576 brand=vpc,driver\u003e=575,driver\u003c576 brand=vcs,driver\u003e=575,driver\u003c576 brand=vws,driver\u003e=575,driver\u003c576 brand=cloudgaming,driver\u003e=575,driver\u003c576\",\n"}
+,{"stream_name":"stdout","time":12.240038518,"data":"    \"KAGGLE_URL_BASE\": \"https://api.kaggle.com\",\n"}
+,{"stream_name":"stdout","time":12.240043487,"data":"    \"KAGGLE_DOCKER_IMAGE\": \"gcr.io/kaggle-gpu-images/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf\",\n"}
+,{"stream_name":"stdout","time":12.240047972,"data":"    \"KAGGLE_KERNEL_INTEGRATIONS\": \"\",\n"}
+,{"stream_name":"stdout","time":12.240051805,"data":"    \"NVIDIA_DRIVER_CAPABILITIES\": \"compute,utility\",\n"}
+,{"stream_name":"stdout","time":12.240056022,"data":"    \"NVIDIA_PRODUCT_NAME\": \"CUDA\",\n"}
+,{"stream_name":"stdout","time":12.240060199,"data":"    \"CUDA_VERSION\": \"13.0.3\",\n"}
+,{"stream_name":"stdout","time":12.240064245,"data":"    \"KAGGLE_DATA_PROXY_PROJECT\": \"kaggle-161607\",\n"}
+,{"stream_name":"stdout","time":12.240068554,"data":"    \"KAGGLE_KERNEL_RUN_TYPE\": \"Batch\",\n"}
+,{"stream_name":"stdout","time":12.240072892,"data":"    \"KAGGLE_GCP_ZONE\": \"us-central1-b\",\n"}
+,{"stream_name":"stdout","time":12.240077362,"data":"    \"CUDA_HOME\": \"/usr/local/cuda\",\n"}
+,{"stream_name":"stdout","time":12.240081668,"data":"    \"KAGGLE_CONTAINER_NAME\": \"kaggle_cPzqoNQhONRGWSJ9Nv8WWwOCS5D1uMukwGEVpLxc-374341932-webtier\",\n"}
+,{"stream_name":"stdout","time":12.240085977,"data":"    \"KAGGLE_GRPC_DATA_PROXY_URL\": \"dp.kaggle.net:443\",\n"}
+,{"stream_name":"stdout","time":12.2400901,"data":"    \"KAGGLE_DATA_PROXY_URL\": \"https://dp.kaggle.net\"\n"}
+,{"stream_name":"stdout","time":12.24009399,"data":"  },\n"}
+,{"stream_name":"stdout","time":12.240097884,"data":"  \"ram_gb\": 33.7,\n"}
+,{"stream_name":"stdout","time":12.24010196,"data":"  \"cpus\": 4,\n"}
+,{"stream_name":"stdout","time":12.240105538,"data":"  \"disk_free_gb /kaggle/working\": 20.9,\n"}
+,{"stream_name":"stdout","time":12.240108998,"data":"  \"disk_free_gb /tmp\": 2698.4,\n"}
+,{"stream_name":"stdout","time":12.240114376,"data":"  \"huggingface_reachable\": true,\n"}
+,{"stream_name":"stdout","time":12.2401227,"data":"  \"wan_repo_files\": 23,\n"}
+,{"stream_name":"stdout","time":12.240125269,"data":"  \"wan_repo_gb\": 34.2,\n"}
+,{"stream_name":"stdout","time":12.240127676,"data":"  \"elapsed_s\": 10.9\n"}
+,{"stream_name":"stdout","time":12.240130116,"data":"}\n"}
+,{"stream_name":"stderr","time":17.56556907,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":17.565620892,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":17.877829558,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":17.877861829,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":18.786432066,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":19.914493155,"data":"[NbConvertApp] Writing 291851 bytes to __results__.html\n"}
+]

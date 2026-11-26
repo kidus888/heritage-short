@@ -1,0 +1,32 @@
+[{"stream_name":"stdout","time":38.985455118,"data":"{\n"}
+,{"stream_name":"stdout","time":38.985558989,"data":"  \"python\": \"3.13.18\",\n"}
+,{"stream_name":"stdout","time":38.985566655,"data":"  \"torch\": \"2.11.0+cpu\",\n"}
+,{"stream_name":"stdout","time":38.985571161,"data":"  \"cuda\": null,\n"}
+,{"stream_name":"stdout","time":38.985575451,"data":"  \"cuda_available\": false,\n"}
+,{"stream_name":"stdout","time":38.985579622,"data":"  \"nvidia_smi\": \"not found\",\n"}
+,{"stream_name":"stdout","time":38.985583911,"data":"  \"env_accelerator\": {\n"}
+,{"stream_name":"stdout","time":38.985588192,"data":"    \"KAGGLE_URL_BASE\": \"https://api.kaggle.com\",\n"}
+,{"stream_name":"stdout","time":38.985592662,"data":"    \"KAGGLE_DOCKER_IMAGE\": \"gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66\",\n"}
+,{"stream_name":"stdout","time":38.98559724,"data":"    \"KAGGLE_KERNEL_INTEGRATIONS\": \"\",\n"}
+,{"stream_name":"stdout","time":38.985601733,"data":"    \"KAGGLE_DATA_PROXY_PROJECT\": \"kaggle-161607\",\n"}
+,{"stream_name":"stdout","time":38.985606057,"data":"    \"KAGGLE_KERNEL_RUN_TYPE\": \"Batch\",\n"}
+,{"stream_name":"stdout","time":38.985610371,"data":"    \"KAGGLE_GCP_ZONE\": \"asia-east1-c\",\n"}
+,{"stream_name":"stdout","time":38.985614682,"data":"    \"KAGGLE_CONTAINER_NAME\": \"kaggle_vydKAptd69JVpncNQgW9wk0P8UBE7Vu5VFLumkjFzw-374331744-webtier\",\n"}
+,{"stream_name":"stdout","time":38.985619234,"data":"    \"KAGGLE_GRPC_DATA_PROXY_URL\": \"dp.kaggle.net:443\",\n"}
+,{"stream_name":"stdout","time":38.985647432,"data":"    \"KAGGLE_DATA_PROXY_URL\": \"https://dp.kaggle.net\"\n"}
+,{"stream_name":"stdout","time":38.985652674,"data":"  },\n"}
+,{"stream_name":"stdout","time":38.985656689,"data":"  \"ram_gb\": 33.7,\n"}
+,{"stream_name":"stdout","time":38.985660917,"data":"  \"cpus\": 4,\n"}
+,{"stream_name":"stdout","time":38.985664982,"data":"  \"disk_free_gb /kaggle/working\": 20.9,\n"}
+,{"stream_name":"stdout","time":38.98566942,"data":"  \"disk_free_gb /tmp\": 2698.4,\n"}
+,{"stream_name":"stdout","time":38.985673669,"data":"  \"huggingface_reachable\": false,\n"}
+,{"stream_name":"stdout","time":38.985678239,"data":"  \"huggingface_error\": \"URLError: \u003curlopen error [Errno -3] Temporary failure in name resolution\u003e\",\n"}
+,{"stream_name":"stdout","time":38.985683567,"data":"  \"elapsed_s\": 37.8\n"}
+,{"stream_name":"stdout","time":38.985687899,"data":"}\n"}
+,{"stream_name":"stderr","time":42.525948894,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":42.525986506,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":42.892361246,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":42.892390793,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":43.91611453,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":45.340747433,"data":"[NbConvertApp] Writing 291851 bytes to __results__.html\n"}
+]

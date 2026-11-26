@@ -1,0 +1,28 @@
+{
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cuda": null,
+  "cuda_available": false,
+  "nvidia_smi": "not found",
+  "env_accelerator": {
+    "KAGGLE_URL_BASE": "https://api.kaggle.com",
+    "KAGGLE_DOCKER_IMAGE": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+    "KAGGLE_KERNEL_INTEGRATIONS": "",
+    "KAGGLE_DATA_PROXY_PROJECT": "kaggle-161607",
+    "KAGGLE_KERNEL_RUN_TYPE": "Batch",
+    "KAGGLE_GCP_ZONE": "europe-west1-d",
+    "KAGGLE_CONTAINER_NAME": "kaggle_NX71EOleQVaSm8jcVTTjJJhdeTmrfoU1Zxp2Ewjut4-374331130-webtier",
+    "KAGGLE_GRPC_DATA_PROXY_URL": "dp.kaggle.net:443",
+    "KAGGLE_DATA_PROXY_URL": "https://dp.kaggle.net"
+  },
+  "ram_gb": 33.7,
+  "cpus": 4,
+  "disk_free_gb /kaggle/working": 20.9,
+  "disk_free_gb /tmp": 2698.4,
+  "huggingface_reachable": false,
+  "huggingface_error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+  "elapsed_s": 37.6,
+  "accelerator": "NvidiaL4X1",
+  "kernel_id": "[redacted]/heritage-short-gpu-check",
+  "wall_s": 70.3
+}

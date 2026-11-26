@@ -1,0 +1,8 @@
+# Direct dependencies. `make lock` compiles these into the fully pinned requirements.txt.
+google-genai==3.6.1
+python-dotenv==1.2.4
+requests==2.34.2
+jsonschema==4.26.0
+kaggle==2.2.5
+# kaggle 2.2.5 imports six without declaring it.
+six==1.17.0

@@ -1,0 +1,88 @@
+# Heritage Short: The Road to Dessie Market
+
+A 60–90 second family-story film (Amharic narration, English subtitles, original score) made entirely
+by a code pipeline. `storyboard.json` is the only interface between stages; every model call is
+cached and logged, so a fresh clone rebuilds the film from `outputs/` without calling any model.
+
+## Quick start
+
+```sh
+make install        # uv creates .venv with Python 3.11 and the pinned requirements.txt
+make film           # validate -> narration -> keyframes -> shots -> music -> assemble
+```
+
+With `outputs/` from the repo, `make film` is all cache hits: no keys, no GPU, no network, and
+`runs.jsonl` gains no lines. The films land in `outputs/assemble/` (16:9 and 9:16, plus `.srt`).
+
+Requirements: [uv](https://docs.astral.sh/uv/) and FFmpeg built with libass (tested with FFmpeg 9.0).
+
+## Regenerating (needs keys)
+
+Copy `.env.example` to `.env` and fill it in. Keys are read only from `.env` and never logged.
+
+| Variable | Used by | Where to get it |
+|---|---|---|
+| `GEMINI_API_KEY` | script, narration | Google AI Studio |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | keyframes | Cloudflare dashboard, token allowed to run Workers AI |
+| `KAGGLE_API_TOKEN`, `KAGGLE_USERNAME` | shots (Wan), music | kaggle.com/settings/api; the account must be phone-verified for GPU and internet |
+
+Edit `storyboard.json`, run `make validate`, then `make film`: only the stages whose inputs changed run again.
+
+## Stages
+
+| Command | Does | Runs on |
+|---|---|---|
+| `make smoke` / `make smoke-gpu` | one logged call per provider / one tiny Kaggle GPU job | Gemini, Cloudflare / Kaggle |
+| `make draft` | story notes (`story/notes.md`) → first `storyboard.json` (never overwrites) | Gemini Flash |
+| `make validate` | schema (`schema/storyboard.schema.json`) plus rules such as the syllable budget | local |
+| `make narration` | one Amharic WAV per shot; the measured length sets each shot's `duration_s` | Gemini TTS |
+| `make radio` | narration over a placeholder drone on black, to check pacing | FFmpeg |
+| `make keyframes` | one reference image per character, then one keyframe per shot, plus a contact sheet | FLUX.2 [klein] 4B on Cloudflare Workers AI |
+| `make shots` | a Ken Burns clip (FFmpeg `zoompan`) for every shot; the Wan clip where one exists | FFmpeg |
+| `make shots-wan` | image-to-video for the shots in `models.shots.params.wan_shots` | Wan 2.2 TI2V-5B on a Kaggle T4 |
+| `make music` | three score candidates; pick one with `models.music.params.chosen` | ACE-Step 1.5 on a Kaggle T4 |
+| `make assemble` | cut, music cues and ducking, subtitles, end card, −14 LUFS, 16:9 and 9:16 | FFmpeg |
+
+Each stage also runs alone, e.g. `python -m pipeline.narration --shot s03`.
+
+## How it works
+
+- **Contract.** Prompts, seeds, model ids and parameters (including code and weight revisions for the
+  Kaggle jobs) live in `storyboard.json`, never in the scripts.
+- **Cache.** Output path `outputs/<stage>/<name>-<hash8>.<ext>`, where the hash covers stage, model,
+  prompt, seed, parameters and the hashes of upstream files. If the file exists, the call is skipped.
+  Gemini TTS and FLUX are not bit-for-bit reproducible even with a seed, so the cache is what makes reruns identical.
+- **Log.** Every real model call appends one line to `runs.jsonl`: time, stage, shot, provider, model,
+  params, seed, attempt, status, latency, GPU seconds and a cost equivalent (list prices; Kaggle GPU time
+  priced at Google Cloud on-demand rates). Cache hits write nothing.
+- **Retries.** Up to 3 attempts with exponential backoff on 429, 5xx and timeouts, then the stage's
+  fallback (a second Gemini model; Ken Burns for a failed Wan shot). Kaggle jobs are not retried, to
+  avoid spending GPU quota twice.
+- **Kaggle jobs.** `kaggle_jobs/*.py` run on Kaggle; the pipeline embeds the settings, pushes the job as
+  a private kernel, waits, and downloads the results into `outputs/<stage>/kaggle/`.
+
+## Repository layout
+
+```
+storyboard.json            the contract (validated by make validate)
+schema/                    JSON Schema for it
+story/                     story notes and the draft settings (script.json)
+pipeline/                  one script per stage; shared helpers in pipeline/common/
+kaggle_jobs/               scripts that run on Kaggle GPUs
+assets/fonts/              Abyssinica SIL (SIL Open Font License), for Amharic text in the film
+outputs/                   every generated file, committed
+runs.jsonl                 one line per model call
+smoke.json                 settings for make smoke and make smoke-gpu
+```
+
+## Models and licences
+
+| Model | Licence |
+|---|---|
+| Gemini Flash, Gemini TTS (Google) | Gemini API terms |
+| FLUX.2 [klein] 4B (Black Forest Labs) | Apache 2.0 |
+| Wan 2.2 TI2V-5B (Alibaba) | Apache 2.0 |
+| ACE-Step 1.5 | MIT |
+| Abyssinica SIL font | SIL Open Font License 1.1 |
+
+Private family details (full names, addresses) are kept out of every prompt sent to an external API.

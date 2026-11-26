@@ -1,0 +1,65 @@
+{
+  "notes": "story/notes.md",
+  "draft": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "fallback_models": ["gemini-3.6-flash"],
+    "params": {"thinking_level": "medium"},
+    "seed": 11,
+    "instructions": [
+      "You are the director and screenwriter of a 60-90 second illustrated short film. From the story notes, write the storyboard as JSON that follows the given schema.",
+      "",
+      "Story",
+      "- The narrator is the grandchild, speaking in the first person. Refer to people by role (my grandmother, my father), never by name.",
+      "- 8 to 12 shots: open on a wide establishing shot, follow the journey, the market and the turning point, and end on the image that carries the final feeling.",
+      "- One shot is one continuous moment with one primary action.",
+      "",
+      "Narration",
+      "- Write narration.am first, as natural spoken Amharic that a native speaker would use with family, not translated-sounding. Then write narration.en as a faithful subtitle.",
+      "- Across all shots use 130 to 220 Amharic words, one or two short sentences per shot. Short is better than dense.",
+      "- narration.am holds only words to be spoken. You may add <short pause> or <long pause>; no other directions.",
+      "",
+      "Pictures",
+      "- meta.style_block: one hand-painted illustration style for the whole film (medium, palette, texture, mood). Not photoreal.",
+      "- meta.negative_style: photorealism, live action, 3D render, text, letters, logos, watermarks, and anything else to avoid.",
+      "- meta.lighting: one light direction and colour temperature used by every shot.",
+      "- meta.characters: the grandmother, her young son and the donkey. Give each a fixed, concrete visual description (age, build, clothing and colours). Describe Ethiopian highland clothing, objects and landscape by shape, material and colour, not by local names: image models do not know words like jebena or netela.",
+      "- Show the grandmother mostly in wide shots, from behind, in silhouette or through her hands. Use at most two close-ups of her face.",
+      "- image_prompt: subject, setting and composition only; the style block is added later. No readable text or signs. Keep the subject centred so a vertical 9:16 crop still works.",
+      "- motion_prompt: motion and camera only, slow and gentle: one action plus the camera move. Never fast, quick or sudden.",
+      "- Vary camera_move and fallback from shot to shot.",
+      "",
+      "Music",
+      "- music_cue is a spotting note per shot: the score may stay out of the opening, then enters, builds toward the turning point and resolves at the end.",
+      "- music.caption: an instrumental score, sparse and quiet enough to sit under a voice. Name the mood and the instruments. Choose bpm and keyscale to match the mood.",
+      "",
+      "End card",
+      "- end_card: a short dedication in English and Amharic. Do not mention AI; credits are added separately."
+    ]
+  },
+  "translate": {
+    "instructions": [
+      "Translate one English subtitle line of a family film into natural spoken Amharic for the first-person voice-over; the narrator is the grandchild.",
+      "Use Ethiopic script. Keep the meaning rather than the word order, and keep it about as short as the English.",
+      "Keep any <short pause> or <long pause> tags. Reply with the Amharic line only."
+    ]
+  },
+  "shot_seed_base": 100,
+  "storyboard_defaults": {
+    "meta": {
+      "languages": {"narration": "am", "subtitles": "en"},
+      "fps": 24,
+      "aspect_ratios": ["16:9", "9:16"],
+      "provenance": "Story drafted by the coding agent from the title 'The Road to Dessie Market' and accepted as is; details not checked with family. See story/notes.md."
+    },
+    "models": {
+      "translate": {"provider": "gemini", "model": "gemini-3.6-flash", "fallback_models": ["gemini-3.8-flash"], "params": {"thinking_level": "low"}},
+      "narration": {"provider": "gemini", "model": "gemini-3.8-flash-tts", "fallback_models": [], "params": {"voice": "Sulafat", "style": "warm, calm and unhurried storytelling", "mime_type": "audio/wav"}},
+      "keyframes": {"provider": "cloudflare", "model": "@cf/black-forest-labs/flux-2-klein-4b", "fallback_models": [], "params": {"width": 1280, "height": 704, "prompt": "{image_prompt} {cast} Light: {lighting}. Style: {style}", "cast_with_references": "The characters look exactly as in the reference images (same face, build, clothes and colours); take their pose, size and setting from this description, not from the references. {descriptions}", "cast_without_references": "", "no_references_for": ["extreme wide"], "reference": {"width": 512, "height": 512, "prompt": "A single full-figure character illustration: {description} Standing, three-quarter view, alone on a plain warm off-white background, nothing else in the frame. Light: {lighting}. Style: {style}", "seeds": {"grandmother": 301, "father_as_boy": 302, "donkey": 303}}}},
+      "shots": {"provider": "kaggle", "model": "Wan2.2-TI2V-5B", "fallback_models": [], "params": {"size": "1280*704", "frame_num": 121, "sample_steps": 30, "fallback_max_area": 506880, "dtype": "float16", "prompt": "{motion_prompt} {style}", "negative_prompt": "色调艳丽，过曝，静态，细节模糊不清，字幕，文字，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，三条腿，倒着走，photorealistic, live action, 3D render, fast motion, camera shake", "wan_shots": ["s02", "s05"], "code": {"repo": "https://github.com/Wan-Video/Wan2.2", "commit": "1ea34ff48f87168174e12956e200b1d908b1c5ff"}, "weights": {"repo": "Wan-AI/Wan2.2-TI2V-5B", "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e"}, "kaggle": {"accelerator": "NvidiaTeslaT4", "slug": "heritage-short-wan", "timeout_s": 14400, "queue_timeout_s": null}, "ken_burns": {"zoom": 1.12, "upscale": 4}}},
+      "music": {"provider": "kaggle", "model": "acestep-v15-turbo", "fallback_models": [], "params": {"batch_size": 3, "inference_steps": 8, "config_path": "acestep-v15-turbo", "extra_s": 8, "code": {"repo": "https://github.com/ACE-Step/ACE-Step-1.5", "commit": "ca1e85fe9430179831e6bc6be790c332190a3866"}, "weights": {"repo": "ACE-Step/Ace-Step1.5", "revision": "19671f406d603126926c1b7e2adc169acbcade22", "folders": ["acestep-v15-turbo", "vae", "Qwen3-Embedding-0.6B"]}, "kaggle": {"accelerator": "NvidiaTeslaT4", "slug": "heritage-short-music", "timeout_s": 5400, "queue_timeout_s": null}, "chosen": null}}
+    },
+    "music": {"instrumental": true, "seed": 7},
+    "end_card": {"duration_s": 2.5}
+  }
+}
