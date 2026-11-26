@@ -6,7 +6,8 @@ Picture: a black lead-in, the shot clips (shots.final_clip) with hard cuts, then
 credits on black. English subtitles are burned in from narration.en, timed to each line's speech.
 Sound: narration at each shot's start; the chosen score enters where the music cues say, follows
 them (enter, hold, build, peak, resolve, out) and ducks under the voice; then two-pass loudnorm to
--14 LUFS integrated, -1 dBTP. Outputs, cached on every input, in outputs/assemble/.
+-14 LUFS integrated, -1 dBTP measured on the delivered files. Outputs, cached on every input, in
+outputs/assemble/.
 """
 from __future__ import annotations
 
@@ -30,7 +31,9 @@ FONT = "Abyssinica SIL"
 FADE_S = 0.5
 CREDITS_S = 3.0
 SAMPLE_RATE = 48000
-TARGET = {"I": -14.0, "TP": -1.0, "LRA": 11.0}
+TARGET = {"I": -14.0, "TP": -1.0, "LRA": 11.0}  # TP is the limit for the delivered (AAC) files
+# loudnorm aims lower than TARGET["TP"]: at -1.0 the AAC encode overshot to -0.8 dBTP (2026-11-26).
+LOUDNORM_TP = -1.5
 VOICE_LUFS, MUSIC_LUFS = -16.0, -20.0  # stems before mixing; the cue envelope sets the bed below this
 LEVELS = {"none": 0.0, "enter": 0.5, "hold": 0.5, "build": 0.7, "peak": 0.85, "resolve": 0.5, "out": 0.3}
 FORMATS = {
@@ -209,7 +212,7 @@ def mix(doc: dict[str, Any], voice: Path, score: Path | None, out: Path) -> dict
     ])
     pre = out.with_name("pre-" + out.name)
     ffmpeg(["-i", str(voice), *music_in, "-filter_complex", graph, "-map", "[out]", "-c:a", "pcm_f32le", str(pre)])
-    loudnorm = f"loudnorm=I={TARGET['I']}:TP={TARGET['TP']}:LRA={TARGET['LRA']}"
+    loudnorm = f"loudnorm=I={TARGET['I']}:TP={LOUDNORM_TP}:LRA={TARGET['LRA']}"
     err = ffmpeg(["-i", str(pre), "-af", f"{loudnorm}:print_format=json", "-f", "null", "-"])
     m = json.loads(err[err.rindex("{"):err.rindex("}") + 1])
     second = (f"{loudnorm}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
@@ -263,6 +266,7 @@ def main() -> int:
     clips = [c for c, _ in clips_and_sources]
     texts = {name: ass(doc, fmt) for name, fmt in FORMATS.items()}
     settings = {"lead_in": LEAD_IN_S, "fade": FADE_S, "credits_s": CREDITS_S, "target": TARGET,
+                "loudnorm_tp": LOUDNORM_TP,
                 "stems": [VOICE_LUFS, MUSIC_LUFS], "levels": LEVELS, "duck": DUCK, "formats": FORMATS,
                 "envelope": envelope(music_points(doc)), "music_start": music_start(doc), "ass": texts,
                 "placeholder_music": score is None}
@@ -287,7 +291,6 @@ def main() -> int:
         voice, audio = tmp_dir / "voice.wav", tmp_dir / "mix.wav"
         voice_track(doc, voice)
         gains = mix(doc, voice, score, audio)
-        loud = measure(audio)
         for name, fmt in FORMATS.items():
             subs = output_path(STAGE, f"subtitles_{name}", key, "ass")
             subs.write_text(texts[name], encoding="utf-8")
@@ -296,10 +299,12 @@ def main() -> int:
     print(f"subtitles: {rel(srt_path)}")
     print(f"stems: voice {gains['voice_gain_db']:+.1f} dB, music {gains['music_gain_db']:+.1f} dB; "
           f"before loudnorm {gains['first_pass']['input_i']} LUFS")
-    ok = abs(loud["I"] - TARGET["I"]) <= 1.0 and loud["true_peak"] <= TARGET["TP"] + 0.1
-    print(f"loudness: I {loud['I']} LUFS (target {TARGET['I']}), true peak {loud['true_peak']} dBTP "
-          f"(max {TARGET['TP']}), LRA {loud['LRA']} LU, max short-term {loud['max_short_term']} LUFS "
-          f"-> {'ok' if ok else 'CHECK'}")
+    for name, path in films.items():  # what is delivered, after the AAC encode
+        loud = measure(path)
+        ok = abs(loud["I"] - TARGET["I"]) <= 1.0 and loud["true_peak"] <= TARGET["TP"]
+        print(f"loudness {name}: I {loud['I']} LUFS (target {TARGET['I']}), true peak {loud['true_peak']} dBTP "
+              f"(max {TARGET['TP']}), LRA {loud['LRA']} LU, max short-term {loud['max_short_term']} LUFS "
+              f"-> {'ok' if ok else 'CHECK'}")
     return 0
 
 

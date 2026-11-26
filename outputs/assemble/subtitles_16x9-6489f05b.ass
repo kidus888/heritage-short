@@ -1,0 +1,31 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Abyssinica SIL,34,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2.5,1,2,80,80,40,1
+Style: Card,Abyssinica SIL,44,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,0,1,5,80,80,0,1
+Style: Credits,Abyssinica SIL,24,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,0,1,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:07.87,Sub,,0,0,0,,Before dawn, while the fog still lay on\Nthe hills, my grandmother set out from her
+Dialogue: 0,0:00:07.87,0:00:10.38,Sub,,0,0,0,,village for Dessie market.
+Dialogue: 0,0:00:10.88,0:00:18.09,Sub,,0,0,0,,She led a donkey loaded with butter and\Neggs, and took my father, then a small
+Dialogue: 0,0:00:18.09,0:00:18.76,Sub,,0,0,0,,boy.
+Dialogue: 0,0:00:19.25,0:00:26.58,Sub,,0,0,0,,They walked for half a day past eucalyptus\Ngroves and terraced fields.
+Dialogue: 0,0:00:27.08,0:00:36.22,Sub,,0,0,0,,The road was steep and dusty, but when he\Ngrew tired, his mother was beside him.
+Dialogue: 0,0:00:36.71,0:00:43.48,Sub,,0,0,0,,At Dessie market, crowds and colours mixed\Ntogether. She unloaded her baskets and sat
+Dialogue: 0,0:00:43.48,0:00:44.19,Sub,,0,0,0,,down.
+Dialogue: 0,0:00:44.71,0:00:51.85,Sub,,0,0,0,,She sold all the butter and eggs. The\Ncoins in her hand were the fruit of her
+Dialogue: 0,0:00:51.85,0:00:52.72,Sub,,0,0,0,,sweat.
+Dialogue: 0,0:00:53.21,0:01:00.02,Sub,,0,0,0,,Instead of buying new cloth for herself,\Nshe bought him an exercise book and a
+Dialogue: 0,0:01:00.02,0:01:00.94,Sub,,0,0,0,,pencil.
+Dialogue: 0,0:01:01.46,0:01:07.87,Sub,,0,0,0,,My father became the first in our family\Nto read and write.
+Dialogue: 0,0:01:08.38,0:01:15.67,Sub,,0,0,0,,Every word I write today began on that\Ndusty road.
+Dialogue: 0,0:01:16.17,0:01:18.67,Card,,0,0,0,,{\fad(400,300)}እኛ መጻፍ እንድንማር አስቀድመው ለተጓዙልን ሁሉ ታስቦ የተዘጋጀ።\N{\fs32}Dedicated to those who walked before us so we\Ncould learn to write.
+Dialogue: 0,0:01:18.67,0:01:21.67,Credits,,0,0,0,,{\fad(300,400)}Made with generative AI tools\NScript and translation: Gemini  ·  Voice: Gemini TTS\NImages: FLUX.2 [klein] 4B  ·  Motion: Wan 2.2 and FFmpeg\NMusic: ACE-Step 1.5

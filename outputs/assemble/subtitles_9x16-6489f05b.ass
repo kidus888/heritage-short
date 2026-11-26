@@ -1,0 +1,34 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Abyssinica SIL,40,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2.5,1,2,50,50,260,1
+Style: Card,Abyssinica SIL,42,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,0,1,5,50,50,0,1
+Style: Credits,Abyssinica SIL,26,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,0,1,5,50,50,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:05.45,Sub,,0,0,0,,Before dawn, while the fog\Nstill lay on the hills, my
+Dialogue: 0,0:00:05.45,0:00:10.38,Sub,,0,0,0,,grandmother set out from her\Nvillage for Dessie market.
+Dialogue: 0,0:00:10.88,0:00:16.12,Sub,,0,0,0,,She led a donkey loaded with\Nbutter and eggs, and took my
+Dialogue: 0,0:00:16.12,0:00:18.76,Sub,,0,0,0,,father, then a small boy.
+Dialogue: 0,0:00:19.25,0:00:24.63,Sub,,0,0,0,,They walked for half a day\Npast eucalyptus groves and
+Dialogue: 0,0:00:24.63,0:00:26.58,Sub,,0,0,0,,terraced fields.
+Dialogue: 0,0:00:27.08,0:00:32.25,Sub,,0,0,0,,The road was steep and\Ndusty, but when he grew
+Dialogue: 0,0:00:32.25,0:00:36.22,Sub,,0,0,0,,tired, his mother was beside\Nhim.
+Dialogue: 0,0:00:36.71,0:00:41.20,Sub,,0,0,0,,At Dessie market, crowds and\Ncolours mixed together. She
+Dialogue: 0,0:00:41.20,0:00:44.19,Sub,,0,0,0,,unloaded her baskets and sat\Ndown.
+Dialogue: 0,0:00:44.71,0:00:49.79,Sub,,0,0,0,,She sold all the butter and\Neggs. The coins in her hand
+Dialogue: 0,0:00:49.79,0:00:52.72,Sub,,0,0,0,,were the fruit of her sweat.
+Dialogue: 0,0:00:53.21,0:00:58.04,Sub,,0,0,0,,Instead of buying new cloth\Nfor herself, she bought him
+Dialogue: 0,0:00:58.04,0:01:00.94,Sub,,0,0,0,,an exercise book and a\Npencil.
+Dialogue: 0,0:01:01.46,0:01:06.93,Sub,,0,0,0,,My father became the first\Nin our family to read and
+Dialogue: 0,0:01:06.93,0:01:07.87,Sub,,0,0,0,,write.
+Dialogue: 0,0:01:08.38,0:01:15.67,Sub,,0,0,0,,Every word I write today\Nbegan on that dusty road.
+Dialogue: 0,0:01:16.17,0:01:18.67,Card,,0,0,0,,{\fad(400,300)}እኛ መጻፍ እንድንማር አስቀድመው ለተጓዙልን\Nሁሉ ታስቦ የተዘጋጀ።\N{\fs30}Dedicated to those who walked\Nbefore us so we could learn to\Nwrite.
+Dialogue: 0,0:01:18.67,0:01:21.67,Credits,,0,0,0,,{\fad(300,400)}Made with generative AI tools\NScript and translation: Gemini  ·  Voice: Gemini\NTTS\NImages: FLUX.2 [klein] 4B  ·  Motion: Wan 2.2 and\NFFmpeg\NMusic: ACE-Step 1.5
