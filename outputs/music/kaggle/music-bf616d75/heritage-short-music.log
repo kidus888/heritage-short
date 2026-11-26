@@ -1,0 +1,352 @@
+[{"stream_name":"stdout","time":3.103601598,"data":"[      2 s] clone done in 2 s\n"}
+,{"stream_name":"stderr","time":9.192825396,"data":"Downloading cpython-3.11.18-linux-x86_64-gnu (download) (29.2MiB)\n"}
+,{"stream_name":"stderr","time":10.051367338,"data":" Downloaded cpython-3.11.18-linux-x86_64-gnu (download)\n"}
+,{"stream_name":"stderr","time":10.215001771,"data":"Using CPython 3.11.18\n"}
+,{"stream_name":"stderr","time":10.215031534,"data":"Creating virtual environment at: .venv\n"}
+,{"stream_name":"stderr","time":10.259113946,"data":"   Building ace-step @ file:///tmp/ACE-Step-1.5\n"}
+,{"stream_name":"stderr","time":10.259146246,"data":"   Building nano-vllm @ file:///tmp/ACE-Step-1.5/acestep/third_parts/nano-vllm\n"}
+,{"stream_name":"stderr","time":10.318895914,"data":"Downloading networkx (2.0MiB)\n"}
+,{"stream_name":"stderr","time":10.320218357,"data":"Downloading torchaudio (1.8MiB)\n"}
+,{"stream_name":"stderr","time":10.320550214,"data":"Downloading torch (874.3MiB)\n"}
+,{"stream_name":"stderr","time":10.322822012,"data":"Downloading torchvision (7.7MiB)\n"}
+,{"stream_name":"stderr","time":10.33672558,"data":"Downloading sympy (6.0MiB)\n"}
+,{"stream_name":"stderr","time":10.336991437,"data":"Downloading torchao (3.0MiB)\n"}
+,{"stream_name":"stderr","time":10.337190906,"data":"Downloading modelscope (5.8MiB)\n"}
+,{"stream_name":"stderr","time":10.337433326,"data":"Downloading pywavelets (4.3MiB)\n"}
+,{"stream_name":"stderr","time":10.337896657,"data":"Downloading aiohttp (1.7MiB)\n"}
+,{"stream_name":"stderr","time":10.33816241,"data":"Downloading pygments (1.2MiB)\n"}
+,{"stream_name":"stderr","time":10.338460922,"data":"Downloading grpcio (6.4MiB)\n"}
+,{"stream_name":"stderr","time":10.338697162,"data":"Downloading nvidia-cublas-cu12 (566.8MiB)\n"}
+,{"stream_name":"stderr","time":10.338981251,"data":"Downloading soundfile (1.3MiB)\n"}
+,{"stream_name":"stderr","time":10.339329722,"data":"Downloading nvidia-cudnn-cu12 (674.0MiB)\n"}
+,{"stream_name":"stderr","time":10.339577035,"data":"Downloading matplotlib (8.3MiB)\n"}
+,{"stream_name":"stderr","time":10.339803491,"data":"Downloading tensorboard-data-server (6.3MiB)\n"}
+,{"stream_name":"stderr","time":10.34010281,"data":"Downloading pydantic-core (2.0MiB)\n"}
+,{"stream_name":"stderr","time":10.340448514,"data":"Downloading nvidia-cufft-cu12 (184.2MiB)\n"}
+,{"stream_name":"stderr","time":10.340710756,"data":"Downloading nvidia-cuda-cupti-cu12 (9.8MiB)\n"}
+,{"stream_name":"stderr","time":10.340941544,"data":"Downloading tokenizers (3.1MiB)\n"}
+,{"stream_name":"stderr","time":10.341270232,"data":"Downloading kiwisolver (1.4MiB)\n"}
+,{"stream_name":"stderr","time":10.34152423,"data":"Downloading numba (3.6MiB)\n"}
+,{"stream_name":"stderr","time":10.342107221,"data":"Downloading fonttools (4.8MiB)\n"}
+,{"stream_name":"stderr","time":10.342355669,"data":"Downloading scipy (33.5MiB)\n"}
+,{"stream_name":"stderr","time":10.342662312,"data":"Downloading pillow (6.7MiB)\n"}
+,{"stream_name":"stderr","time":10.342946944,"data":"Downloading llvmlite (53.7MiB)\n"}
+,{"stream_name":"stderr","time":10.343192244,"data":"Downloading pandas (12.2MiB)\n"}
+,{"stream_name":"stderr","time":10.34348486,"data":"Downloading tensorboard (5.3MiB)\n"}
+,{"stream_name":"stderr","time":10.343837727,"data":"Downloading nvidia-curand-cu12 (60.7MiB)\n"}
+,{"stream_name":"stderr","time":10.34412773,"data":"Downloading nvidia-cufile-cu12 (1.1MiB)\n"}
+,{"stream_name":"stderr","time":10.344451467,"data":"Downloading uvloop (3.6MiB)\n"}
+,{"stream_name":"stderr","time":10.344749504,"data":"Downloading numpy (16.1MiB)\n"}
+,{"stream_name":"stderr","time":10.345045713,"data":"Downloading nvidia-cusparselt-cu12 (273.9MiB)\n"}
+,{"stream_name":"stderr","time":10.34537353,"data":"Downloading nvidia-nvshmem-cu12 (132.7MiB)\n"}
+,{"stream_name":"stderr","time":10.345724455,"data":"Downloading nvidia-nvjitlink-cu12 (37.4MiB)\n"}
+,{"stream_name":"stderr","time":10.34602127,"data":"Downloading triton (179.5MiB)\n"}
+,{"stream_name":"stderr","time":10.346315239,"data":"Downloading torchcodec (2.0MiB)\n"}
+,{"stream_name":"stderr","time":10.346646822,"data":"Downloading transformers (11.4MiB)\n"}
+,{"stream_name":"stderr","time":10.346947392,"data":"Downloading diffusers (4.8MiB)\n"}
+,{"stream_name":"stderr","time":10.34727883,"data":"Downloading nvidia-cusparse-cu12 (274.9MiB)\n"}
+,{"stream_name":"stderr","time":10.347641211,"data":"Downloading nvidia-nccl-cu12 (307.4MiB)\n"}
+,{"stream_name":"stderr","time":10.347920098,"data":"Downloading gradio (21.9MiB)\n"}
+,{"stream_name":"stderr","time":10.348305969,"data":"Downloading nvidia-cuda-nvrtc-cu12 (84.0MiB)\n"}
+,{"stream_name":"stderr","time":10.348728947,"data":"Downloading cuda-bindings (11.6MiB)\n"}
+,{"stream_name":"stderr","time":10.348969058,"data":"Downloading nvidia-cusolver-cu12 (255.1MiB)\n"}
+,{"stream_name":"stderr","time":10.349354706,"data":"Downloading hf-xet (3.2MiB)\n"}
+,{"stream_name":"stderr","time":10.34969546,"data":"Downloading brotli (1.4MiB)\n"}
+,{"stream_name":"stderr","time":10.350020901,"data":"Downloading setuptools (2.2MiB)\n"}
+,{"stream_name":"stderr","time":10.548986756,"data":"Downloading flash-attn (241.9MiB)\n"}
+,{"stream_name":"stderr","time":10.645976645,"data":" Downloaded torchaudio\n"}
+,{"stream_name":"stderr","time":11.193521669,"data":" Downloaded torchvision\n"}
+,{"stream_name":"stderr","time":11.449361049,"data":" Downloaded pygments\n"}
+,{"stream_name":"stderr","time":11.489756891,"data":" Downloaded nvidia-cufile-cu12\n"}
+,{"stream_name":"stderr","time":11.657995482,"data":" Downloaded brotli\n"}
+,{"stream_name":"stderr","time":11.788630126,"data":" Downloaded aiohttp\n"}
+,{"stream_name":"stderr","time":11.793300116,"data":" Downloaded kiwisolver\n"}
+,{"stream_name":"stderr","time":11.793540901,"data":" Downloaded soundfile\n"}
+,{"stream_name":"stderr","time":11.955171745,"data":" Downloaded networkx\n"}
+,{"stream_name":"stderr","time":12.180596404,"data":" Downloaded pydantic-core\n"}
+,{"stream_name":"stderr","time":12.218861548,"data":" Downloaded torchcodec\n"}
+,{"stream_name":"stderr","time":12.896294159,"data":" Downloaded setuptools\n"}
+,{"stream_name":"stderr","time":13.480152091,"data":" Downloaded hf-xet\n"}
+,{"stream_name":"stderr","time":13.48405618,"data":" Downloaded torchao\n"}
+,{"stream_name":"stderr","time":13.543036629,"data":" Downloaded tokenizers\n"}
+,{"stream_name":"stderr","time":13.711065447,"data":" Downloaded numba\n"}
+,{"stream_name":"stderr","time":13.882217631,"data":" Downloaded uvloop\n"}
+,{"stream_name":"stderr","time":14.207481592,"data":" Downloaded pywavelets\n"}
+,{"stream_name":"stderr","time":14.575860623,"data":" Downloaded diffusers\n"}
+,{"stream_name":"stderr","time":14.763890915,"data":" Downloaded fonttools\n"}
+,{"stream_name":"stderr","time":15.130359732,"data":" Downloaded tensorboard\n"}
+,{"stream_name":"stderr","time":15.406108451,"data":" Downloaded modelscope\n"}
+,{"stream_name":"stderr","time":15.656399528,"data":" Downloaded sympy\n"}
+,{"stream_name":"stderr","time":15.901685724,"data":" Downloaded tensorboard-data-server\n"}
+,{"stream_name":"stderr","time":16.094944661,"data":" Downloaded grpcio\n"}
+,{"stream_name":"stderr","time":16.146467483,"data":" Downloaded pillow\n"}
+,{"stream_name":"stderr","time":17.236905632,"data":" Downloaded matplotlib\n"}
+,{"stream_name":"stderr","time":18.143593009,"data":" Downloaded nvidia-cuda-cupti-cu12\n"}
+,{"stream_name":"stderr","time":19.109354991,"data":"      Built ace-step @ file:///tmp/ACE-Step-1.5\n"}
+,{"stream_name":"stderr","time":19.10967739,"data":" Downloaded transformers\n"}
+,{"stream_name":"stderr","time":19.172885485,"data":" Downloaded cuda-bindings\n"}
+,{"stream_name":"stderr","time":19.253317387,"data":" Downloaded pandas\n"}
+,{"stream_name":"stderr","time":19.491067095,"data":"      Built nano-vllm @ file:///tmp/ACE-Step-1.5/acestep/third_parts/nano-vllm\n"}
+,{"stream_name":"stderr","time":20.78929301,"data":" Downloaded flash-attn\n"}
+,{"stream_name":"stderr","time":20.832024103,"data":" Downloaded numpy\n"}
+,{"stream_name":"stderr","time":25.310003024,"data":" Downloaded gradio\n"}
+,{"stream_name":"stderr","time":35.231455441,"data":" Downloaded torch\n"}
+,{"stream_name":"stderr","time":35.279583829,"data":" Downloaded scipy\n"}
+,{"stream_name":"stderr","time":36.596196873,"data":" Downloaded nvidia-nvjitlink-cu12\n"}
+,{"stream_name":"stderr","time":43.604075558,"data":" Downloaded llvmlite\n"}
+,{"stream_name":"stderr","time":44.895174836,"data":" Downloaded nvidia-curand-cu12\n"}
+,{"stream_name":"stderr","time":47.740953308,"data":" Downloaded nvidia-cuda-nvrtc-cu12\n"}
+,{"stream_name":"stderr","time":52.534227266,"data":" Downloaded nvidia-nvshmem-cu12\n"}
+,{"stream_name":"stderr","time":56.286081772,"data":" Downloaded triton\n"}
+,{"stream_name":"stderr","time":57.011631155,"data":" Downloaded nvidia-cufft-cu12\n"}
+,{"stream_name":"stderr","time":66.140914234,"data":" Downloaded nvidia-cusolver-cu12\n"}
+,{"stream_name":"stderr","time":68.022705977,"data":" Downloaded nvidia-cusparselt-cu12\n"}
+,{"stream_name":"stderr","time":68.141755522,"data":" Downloaded nvidia-cusparse-cu12\n"}
+,{"stream_name":"stderr","time":69.658590551,"data":" Downloaded nvidia-nccl-cu12\n"}
+,{"stream_name":"stderr","time":78.692614349,"data":" Downloaded nvidia-cublas-cu12\n"}
+,{"stream_name":"stderr","time":81.282307512,"data":" Downloaded nvidia-cudnn-cu12\n"}
+,{"stream_name":"stderr","time":81.282712536,"data":"Prepared 142 packages in 1m 11s\n"}
+,{"stream_name":"stderr","time":81.723046268,"data":"Installed 142 packages in 440ms\n"}
+,{"stream_name":"stderr","time":81.723321013,"data":" + absl-py==2.4.0\n"}
+,{"stream_name":"stderr","time":81.723370701,"data":" + accelerate==1.12.0\n"}
+,{"stream_name":"stderr","time":81.723431084,"data":" + ace-step==1.5.0 (from file:///tmp/ACE-Step-1.5)\n"}
+,{"stream_name":"stderr","time":81.723515755,"data":" + aiofiles==24.1.0\n"}
+,{"stream_name":"stderr","time":81.72358314,"data":" + aiohappyeyeballs==2.6.1\n"}
+,{"stream_name":"stderr","time":81.723668032,"data":" + aiohttp==3.13.3\n"}
+,{"stream_name":"stderr","time":81.723706316,"data":" + aiosignal==1.4.0\n"}
+,{"stream_name":"stderr","time":81.723789475,"data":" + annotated-doc==0.0.4\n"}
+,{"stream_name":"stderr","time":81.723833368,"data":" + annotated-types==0.7.0\n"}
+,{"stream_name":"stderr","time":81.723918945,"data":" + anyio==4.12.1\n"}
+,{"stream_name":"stderr","time":81.723968197,"data":" + attrs==25.4.0\n"}
+,{"stream_name":"stderr","time":81.723986235,"data":" + brotli==1.2.0\n"}
+,{"stream_name":"stderr","time":81.724016257,"data":" + certifi==2026.1.4\n"}
+,{"stream_name":"stderr","time":81.724064813,"data":" + cffi==2.0.0\n"}
+,{"stream_name":"stderr","time":81.724093,"data":" + charset-normalizer==3.4.4\n"}
+,{"stream_name":"stderr","time":81.72414695,"data":" + click==8.3.1\n"}
+,{"stream_name":"stderr","time":81.72416903,"data":" + contourpy==1.3.3\n"}
+,{"stream_name":"stderr","time":81.724235906,"data":" + cuda-bindings==12.9.4\n"}
+,{"stream_name":"stderr","time":81.724280739,"data":" + cuda-pathfinder==1.3.3\n"}
+,{"stream_name":"stderr","time":81.724372345,"data":" + cycler==0.12.1\n"}
+,{"stream_name":"stderr","time":81.724386341,"data":" + diffusers==0.37.1\n"}
+,{"stream_name":"stderr","time":81.724452488,"data":" + diskcache==5.6.3\n"}
+,{"stream_name":"stderr","time":81.72450061,"data":" + einops==0.8.2\n"}
+,{"stream_name":"stderr","time":81.724579683,"data":" + einx==0.3.0\n"}
+,{"stream_name":"stderr","time":81.724622201,"data":" + fastapi==0.128.0\n"}
+,{"stream_name":"stderr","time":81.72467712,"data":" + ffmpy==1.0.0\n"}
+,{"stream_name":"stderr","time":81.72475434,"data":" + filelock==3.20.3\n"}
+,{"stream_name":"stderr","time":81.724856265,"data":" + flash-attn==2.8.3+cu128torch2.10 (from https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.7.12/flash_attn-2.8.3+cu128torch2.10-cp311-cp311-linux_x86_64.whl)\n"}
+,{"stream_name":"stderr","time":81.72494592,"data":" + fonttools==4.61.1\n"}
+,{"stream_name":"stderr","time":81.72503335,"data":" + frozendict==2.4.7\n"}
+,{"stream_name":"stderr","time":81.725062216,"data":" + frozenlist==1.8.0\n"}
+,{"stream_name":"stderr","time":81.725136002,"data":" + fsspec==2026.1.0\n"}
+,{"stream_name":"stderr","time":81.725202729,"data":" + gradio==6.2.0\n"}
+,{"stream_name":"stderr","time":81.725287077,"data":" + gradio-client==2.0.2\n"}
+,{"stream_name":"stderr","time":81.725341931,"data":" + groovy==0.1.2\n"}
+,{"stream_name":"stderr","time":81.725432103,"data":" + grpcio==1.78.0\n"}
+,{"stream_name":"stderr","time":81.725507292,"data":" + h11==0.16.0\n"}
+,{"stream_name":"stderr","time":81.725546316,"data":" + hf-xet==1.2.0\n"}
+,{"stream_name":"stderr","time":81.725606209,"data":" + httpcore==1.0.9\n"}
+,{"stream_name":"stderr","time":81.725666735,"data":" + httptools==0.7.1\n"}
+,{"stream_name":"stderr","time":81.725731908,"data":" + httpx==0.28.1\n"}
+,{"stream_name":"stderr","time":81.725789399,"data":" + huggingface-hub==0.36.0\n"}
+,{"stream_name":"stderr","time":81.725860507,"data":" + idna==3.11\n"}
+,{"stream_name":"stderr","time":81.725923756,"data":" + importlib-metadata==8.7.1\n"}
+,{"stream_name":"stderr","time":81.725969923,"data":" + jinja2==3.1.6\n"}
+,{"stream_name":"stderr","time":81.726034071,"data":" + kiwisolver==1.4.9\n"}
+,{"stream_name":"stderr","time":81.726112121,"data":" + lightning==2.6.1\n"}
+,{"stream_name":"stderr","time":81.726186285,"data":" + lightning-utilities==0.15.2\n"}
+,{"stream_name":"stderr","time":81.726239998,"data":" + llvmlite==0.46.0\n"}
+,{"stream_name":"stderr","time":81.726305232,"data":" + loguru==0.7.3\n"}
+,{"stream_name":"stderr","time":81.726366195,"data":" + lycoris-lora==3.4.0\n"}
+,{"stream_name":"stderr","time":81.726433782,"data":" + markdown==3.10.1\n"}
+,{"stream_name":"stderr","time":81.726513457,"data":" + markdown-it-py==4.0.0\n"}
+,{"stream_name":"stderr","time":81.726585167,"data":" + markupsafe==3.0.3\n"}
+,{"stream_name":"stderr","time":81.726651094,"data":" + matplotlib==3.10.8\n"}
+,{"stream_name":"stderr","time":81.726695229,"data":" + mdurl==0.1.2\n"}
+,{"stream_name":"stderr","time":81.726748642,"data":" + modelscope==1.34.0\n"}
+,{"stream_name":"stderr","time":81.726829536,"data":" + mpmath==1.3.0\n"}
+,{"stream_name":"stderr","time":81.726907672,"data":" + multidict==6.7.1\n"}
+,{"stream_name":"stderr","time":81.726988676,"data":" + nano-vllm==0.2.0 (from file:///tmp/ACE-Step-1.5/acestep/third_parts/nano-vllm)\n"}
+,{"stream_name":"stderr","time":81.727044654,"data":" + networkx==3.6.1\n"}
+,{"stream_name":"stderr","time":81.727122267,"data":" + numba==0.63.1\n"}
+,{"stream_name":"stderr","time":81.727142424,"data":" + numpy==2.3.5\n"}
+,{"stream_name":"stderr","time":81.727210739,"data":" + nvidia-cublas-cu12==12.8.4.1\n"}
+,{"stream_name":"stderr","time":81.727289388,"data":" + nvidia-cuda-cupti-cu12==12.8.90\n"}
+,{"stream_name":"stderr","time":81.727349938,"data":" + nvidia-cuda-nvrtc-cu12==12.8.93\n"}
+,{"stream_name":"stderr","time":81.727431007,"data":" + nvidia-cuda-runtime-cu12==12.8.90\n"}
+,{"stream_name":"stderr","time":81.727490403,"data":" + nvidia-cudnn-cu12==9.10.2.21\n"}
+,{"stream_name":"stderr","time":81.727558691,"data":" + nvidia-cufft-cu12==11.3.3.83\n"}
+,{"stream_name":"stderr","time":81.727644976,"data":" + nvidia-cufile-cu12==1.13.1.3\n"}
+,{"stream_name":"stderr","time":81.727706158,"data":" + nvidia-curand-cu12==10.3.9.90\n"}
+,{"stream_name":"stderr","time":81.727793542,"data":" + nvidia-cusolver-cu12==11.7.3.90\n"}
+,{"stream_name":"stderr","time":81.7278555,"data":" + nvidia-cusparse-cu12==12.5.8.93\n"}
+,{"stream_name":"stderr","time":81.727932735,"data":" + nvidia-cusparselt-cu12==0.7.1\n"}
+,{"stream_name":"stderr","time":81.727988232,"data":" + nvidia-nccl-cu12==2.27.5\n"}
+,{"stream_name":"stderr","time":81.728034662,"data":" + nvidia-nvjitlink-cu12==12.8.93\n"}
+,{"stream_name":"stderr","time":81.728116328,"data":" + nvidia-nvshmem-cu12==3.4.5\n"}
+,{"stream_name":"stderr","time":81.728181251,"data":" + nvidia-nvtx-cu12==12.8.90\n"}
+,{"stream_name":"stderr","time":81.72822599,"data":" + orjson==3.11.5\n"}
+,{"stream_name":"stderr","time":81.72830902,"data":" + packaging==26.0\n"}
+,{"stream_name":"stderr","time":81.728338651,"data":" + pandas==2.3.3\n"}
+,{"stream_name":"stderr","time":81.728399785,"data":" + peft==0.18.1\n"}
+,{"stream_name":"stderr","time":81.728436431,"data":" + pillow==12.1.0\n"}
+,{"stream_name":"stderr","time":81.72850695,"data":" + propcache==0.4.1\n"}
+,{"stream_name":"stderr","time":81.728602382,"data":" + protobuf==6.33.5\n"}
+,{"stream_name":"stderr","time":81.72863495,"data":" + psutil==7.2.1\n"}
+,{"stream_name":"stderr","time":81.728705224,"data":" + pycparser==3.0\n"}
+,{"stream_name":"stderr","time":81.728756676,"data":" + pydantic==2.12.5\n"}
+,{"stream_name":"stderr","time":81.728845198,"data":" + pydantic-core==2.41.5\n"}
+,{"stream_name":"stderr","time":81.728886018,"data":" + pydub==0.25.1\n"}
+,{"stream_name":"stderr","time":81.728968866,"data":" + pygments==2.19.2\n"}
+,{"stream_name":"stderr","time":81.729033499,"data":" + pyparsing==3.3.2\n"}
+,{"stream_name":"stderr","time":81.729106091,"data":" + python-dateutil==2.9.0.post0\n"}
+,{"stream_name":"stderr","time":81.729169721,"data":" + python-dotenv==1.2.1\n"}
+,{"stream_name":"stderr","time":81.729230686,"data":" + python-multipart==0.0.22\n"}
+,{"stream_name":"stderr","time":81.729321083,"data":" + pytorch-lightning==2.6.1\n"}
+,{"stream_name":"stderr","time":81.729364591,"data":" + pytorch-wavelets==1.3.0\n"}
+,{"stream_name":"stderr","time":81.72940238,"data":" + pytz==2025.2\n"}
+,{"stream_name":"stderr","time":81.729479087,"data":" + pywavelets==1.9.0\n"}
+,{"stream_name":"stderr","time":81.729562072,"data":" + pyyaml==6.0.3\n"}
+,{"stream_name":"stderr","time":81.729633525,"data":" + regex==2026.1.15\n"}
+,{"stream_name":"stderr","time":81.729723041,"data":" + requests==2.32.5\n"}
+,{"stream_name":"stderr","time":81.729741107,"data":" + rich==14.3.1\n"}
+,{"stream_name":"stderr","time":81.729793186,"data":" + safehttpx==0.1.7\n"}
+,{"stream_name":"stderr","time":81.729839263,"data":" + safetensors==0.7.0\n"}
+,{"stream_name":"stderr","time":81.729913416,"data":" + scipy==1.17.0\n"}
+,{"stream_name":"stderr","time":81.729970218,"data":" + semantic-version==2.10.0\n"}
+,{"stream_name":"stderr","time":81.73002817,"data":" + setuptools==71.1.0\n"}
+,{"stream_name":"stderr","time":81.730098325,"data":" + shellingham==1.5.4\n"}
+,{"stream_name":"stderr","time":81.730168566,"data":" + six==1.17.0\n"}
+,{"stream_name":"stderr","time":81.730223328,"data":" + soundfile==0.13.1\n"}
+,{"stream_name":"stderr","time":81.730293136,"data":" + starlette==0.50.0\n"}
+,{"stream_name":"stderr","time":81.730396295,"data":" + sympy==1.14.0\n"}
+,{"stream_name":"stderr","time":81.730455553,"data":" + tensorboard==2.20.0\n"}
+,{"stream_name":"stderr","time":81.730527598,"data":" + tensorboard-data-server==0.7.2\n"}
+,{"stream_name":"stderr","time":81.730585245,"data":" + tokenizers==0.22.2\n"}
+,{"stream_name":"stderr","time":81.730771463,"data":" + toml==0.10.2\n"}
+,{"stream_name":"stderr","time":81.730784137,"data":" + tomlkit==0.13.3\n"}
+,{"stream_name":"stderr","time":81.730789666,"data":" + torch==2.10.0+cu128\n"}
+,{"stream_name":"stderr","time":81.730805666,"data":" + torchao==0.16.0\n"}
+,{"stream_name":"stderr","time":81.730926104,"data":" + torchaudio==2.10.0+cu128\n"}
+,{"stream_name":"stderr","time":81.730932361,"data":" + torchcodec==0.10.0\n"}
+,{"stream_name":"stderr","time":81.730977078,"data":" + torchmetrics==1.8.2\n"}
+,{"stream_name":"stderr","time":81.731065698,"data":" + torchvision==0.25.0+cu128\n"}
+,{"stream_name":"stderr","time":81.731108323,"data":" + tqdm==4.67.1\n"}
+,{"stream_name":"stderr","time":81.731166913,"data":" + transformers==4.57.6\n"}
+,{"stream_name":"stderr","time":81.731235851,"data":" + triton==3.6.0\n"}
+,{"stream_name":"stderr","time":81.73133444,"data":" + typer==0.21.1\n"}
+,{"stream_name":"stderr","time":81.731381048,"data":" + typer-slim==0.21.2\n"}
+,{"stream_name":"stderr","time":81.73143874,"data":" + typing-extensions==4.15.0\n"}
+,{"stream_name":"stderr","time":81.731525087,"data":" + typing-inspection==0.4.2\n"}
+,{"stream_name":"stderr","time":81.731565865,"data":" + tzdata==2025.3\n"}
+,{"stream_name":"stderr","time":81.731653793,"data":" + urllib3==2.6.3\n"}
+,{"stream_name":"stderr","time":81.731706073,"data":" + uvicorn==0.40.0\n"}
+,{"stream_name":"stderr","time":81.731783915,"data":" + uvloop==0.22.1\n"}
+,{"stream_name":"stderr","time":81.731828369,"data":" + vector-quantize-pytorch==1.27.20\n"}
+,{"stream_name":"stderr","time":81.731919502,"data":" + watchfiles==1.1.1\n"}
+,{"stream_name":"stderr","time":81.731978124,"data":" + websockets==16.0\n"}
+,{"stream_name":"stderr","time":81.732011367,"data":" + werkzeug==3.1.5\n"}
+,{"stream_name":"stderr","time":81.732095418,"data":" + xxhash==3.6.0\n"}
+,{"stream_name":"stderr","time":81.732140842,"data":" + yarl==1.22.0\n"}
+,{"stream_name":"stderr","time":81.732225364,"data":" + zipp==3.23.0\n"}
+,{"stream_name":"stdout","time":81.752167391,"data":"[     81 s] environment done in 79 s\n"}
+,{"stream_name":"stderr","time":84.372134534,"data":"\rFetching 16 files:   0%|          | 0/16 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":110.371843777,"data":"\rFetching 16 files:   6%|▋         | 1/16 [00:01\u003c00:23,  1.57s/it]\rFetching 16 files:  44%|████▍     | 7/16 [00:01\u003c00:01,  5.56it/s]\rFetching 16 files:  75%|███████▌  | 12/16 [00:02\u003c00:00,  8.03it/s]\rFetching 16 files:  94%|█████████▍| 15/16 [00:10\u003c00:00,  1.09it/s]\rFetching 16 files: 100%|██████████| 16/16 [00:27\u003c00:00,  1.72s/it]\n"}
+,{"stream_name":"stdout","time":110.372057121,"data":"[    109 s] weights done in 29 s\n"}
+,{"stream_name":"stderr","time":126.619771428,"data":"2026-11-26 11:02:47.390 | DEBUG    | acestep.core.generation.handler.init_service_memory_basic:_apply_malloc_mmap_threshold:50 - [memory] Set M_MMAP_THRESHOLD=131072 for immediate OS reclaim of large frees\n"}
+,{"stream_name":"stderr","time":140.944118151,"data":"2026-11-26 11:03:01.714 | WARNING  | acestep.training.trainer:\u003cmodule\u003e:40 - bitsandbytes not installed. Using standard AdamW.\n"}
+,{"stream_name":"stderr","time":141.051943355,"data":"2026-11-26 11:03:01.822 | INFO     | acestep.gpu_config:get_gpu_memory_gb:578 - CUDA GPU detected: Tesla T4 (14.6 GB)\n"}
+,{"stream_name":"stderr","time":141.052161076,"data":"2026-11-26 11:03:01.822 | INFO     | acestep.core.generation.handler.init_service_orchestrator:initialize_service:96 - [initialize_service] Pre-Ampere CUDA detected: using float16 instead of bfloat16.\n"}
+,{"stream_name":"stderr","time":141.052639305,"data":"2026-11-26 11:03:01.823 | INFO     | acestep.core.generation.handler.init_service_downloads:_ensure_models_present:32 - [initialize_service] Main model not found, starting auto-download...\n"}
+,{"stream_name":"stderr","time":141.057134356,"data":"2026-11-26 11:03:01.827 | INFO     | acestep.model_downloader:_smart_download:249 - [Model Download] Auto-detected: HuggingFace Hub\n"}
+,{"stream_name":"stderr","time":141.057152247,"data":"2026-11-26 11:03:01.827 | INFO     | acestep.model_downloader:_smart_download:252 - [Model Download] Using HuggingFace Hub...\n"}
+,{"stream_name":"stderr","time":141.057264766,"data":"2026-11-26 11:03:01.827 | INFO     | acestep.model_downloader:_download_from_huggingface_internal:180 - [Model Download] Downloading from HuggingFace: ACE-Step/Ace-Step1.5 -\u003e /tmp/ACE-Step-1.5/checkpoints\n"}
+,{"stream_name":"stdout","time":141.178373818,"data":"\n"}
+,{"stream_name":"stdout","time":141.178419828,"data":"============================================================\n"}
+,{"stream_name":"stdout","time":141.178426745,"data":"Main model not found. Starting automatic download...\n"}
+,{"stream_name":"stdout","time":141.178431417,"data":"============================================================\n"}
+,{"stream_name":"stdout","time":141.178435896,"data":"\n"}
+,{"stream_name":"stdout","time":141.178440774,"data":"Downloading main model from ACE-Step/Ace-Step1.5...\n"}
+,{"stream_name":"stdout","time":141.178445062,"data":"Destination: /tmp/ACE-Step-1.5/checkpoints\n"}
+,{"stream_name":"stdout","time":141.178449872,"data":"This may take a while depending on your internet connection...\n"}
+,{"stream_name":"stderr","time":150.291411545,"data":"\rFetching 28 files:   0%|          | 0/28 [00:00\u003c?, ?it/s]\rFetching 28 files:   4%|▎         | 1/28 [00:00\u003c00:03,  7.84it/s]\rFetching 28 files:  46%|████▋     | 13/28 [00:00\u003c00:00, 62.13it/s]\rFetching 28 files:  71%|███████▏  | 20/28 [00:09\u003c00:04,  1.76it/s]\rFetching 28 files: 100%|██████████| 28/28 [00:09\u003c00:00,  3.07it/s]\n"}
+,{"stream_name":"stderr","time":150.296203817,"data":"2026-11-26 11:03:11.066 | DEBUG    | acestep.model_downloader:_sync_model_code_files:131 - [Model Sync] Synced modeling_acestep_v15_turbo.py -\u003e /tmp/ACE-Step-1.5/checkpoints/acestep-v15-turbo/modeling_acestep_v15_turbo.py\n"}
+,{"stream_name":"stderr","time":150.296963441,"data":"2026-11-26 11:03:11.067 | DEBUG    | acestep.model_downloader:_sync_model_code_files:131 - [Model Sync] Synced configuration_acestep_v15.py -\u003e /tmp/ACE-Step-1.5/checkpoints/acestep-v15-turbo/configuration_acestep_v15.py\n"}
+,{"stream_name":"stderr","time":150.297055236,"data":"2026-11-26 11:03:11.067 | INFO     | acestep.model_downloader:download_main_model:489 - [Model Download] Synced code files for acestep-v15-turbo: ['modeling_acestep_v15_turbo.py', 'configuration_acestep_v15.py']\n"}
+,{"stream_name":"stderr","time":150.297162097,"data":"2026-11-26 11:03:11.067 | INFO     | acestep.core.generation.handler.init_service_downloads:_ensure_models_present:36 - [initialize_service] Successfully downloaded from HuggingFace: ACE-Step/Ace-Step1.5\n"}
+,{"stream_name":"stderr","time":150.6027226,"data":"2026-11-26 11:03:11.372 | INFO     | acestep.core.generation.handler.init_service_loader:_load_main_model_from_checkpoint:151 - [initialize_service] Pre-Ampere CUDA detected: using eager attention for float16 numerical stability.\n"}
+,{"stream_name":"stderr","time":150.60275082,"data":"2026-11-26 11:03:11.373 | INFO     | acestep.core.generation.handler.init_service_loader:_load_main_model_from_checkpoint:174 - [initialize_service] Attempting to load model with attention implementation: eager\n"}
+,{"stream_name":"stderr","time":176.270680065,"data":"2026-11-26 11:03:37.040 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=False, use_cot_language=False, use_cot_metas=False, need_lm_for_cot=False, llm_initialized=False, use_lm=False\n"}
+,{"stream_name":"stderr","time":176.271019451,"data":"2026-11-26 11:03:37.041 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -\u003e 1.0 (turbo does not use CFG).\n"}
+,{"stream_name":"stderr","time":176.271083572,"data":"2026-11-26 11:03:37.041 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...\n"}
+,{"stream_name":"stderr","time":176.271174656,"data":"2026-11-26 11:03:37.041 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...\n"}
+,{"stream_name":"stderr","time":176.598199581,"data":"2026-11-26 11:03:37.368 | INFO     | acestep.core.generation.handler.generate_music:_vram_preflight_check:157 - [generate_music] VRAM pre-flight: 8.55 GB free, ~1.79 GB needed (batch=3, duration=86s, mode=turbo).\n"}
+,{"stream_name":"stderr","time":176.598245205,"data":"2026-11-26 11:03:37.368 | INFO     | acestep.core.generation.handler.progress:_start_diffusion_progress_estimator:179 - [progress] No timing history — using fallback estimate (7.5s/step for batch_size=3).  This will self-calibrate after the first generation.\n"}
+,{"stream_name":"stderr","time":176.913900169,"data":"2026-11-26 11:03:37.684 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:119 - \n"}
+,{"stream_name":"stderr","time":176.913936835,"data":"======================================================================\n"}
+,{"stream_name":"stderr","time":176.914568239,"data":"2026-11-26 11:03:37.684 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:120 - 🔍 [DEBUG] DiT TEXT ENCODER INPUT (Inference)\n"}
+,{"stream_name":"stderr","time":176.914594582,"data":"2026-11-26 11:03:37.684 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:121 - ======================================================================\n"}
+,{"stream_name":"stderr","time":176.914600307,"data":"2026-11-26 11:03:37.684 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:122 - text_prompt:\n"}
+,{"stream_name":"stderr","time":176.91461706,"data":"# Instruction\n"}
+,{"stream_name":"stderr","time":176.914621357,"data":"Fill the audio semantic mask based on the given conditions:\n"}
+,{"stream_name":"stderr","time":176.914625173,"data":"\n"}
+,{"stream_name":"stderr","time":176.914628856,"data":"# Caption\n"}
+,{"stream_name":"stderr","time":176.91463274,"data":"Quiet nostalgic Ethiopian acoustic music with delicate krar plucks, warm acoustic guitar, and soft wooden flute melodies, sparse and contemplative.\n"}
+,{"stream_name":"stderr","time":176.914636813,"data":"\n"}
+,{"stream_name":"stderr","time":176.914640629,"data":"# Metas\n"}
+,{"stream_name":"stderr","time":176.914644403,"data":"- bpm: 72\n"}
+,{"stream_name":"stderr","time":176.914648067,"data":"- timesignature: 4\n"}
+,{"stream_name":"stderr","time":176.914651617,"data":"- keyscale: A minor\n"}
+,{"stream_name":"stderr","time":176.914656042,"data":"- duration: 86 seconds\n"}
+,{"stream_name":"stderr","time":176.914659955,"data":"\u003c|endoftext|\u003e\n"}
+,{"stream_name":"stderr","time":176.914664062,"data":"\n"}
+,{"stream_name":"stderr","time":176.914667753,"data":"2026-11-26 11:03:37.684 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:123 - ======================================================================\n"}
+,{"stream_name":"stderr","time":176.914672115,"data":"2026-11-26 11:03:37.684 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:124 - lyrics_text:\n"}
+,{"stream_name":"stderr","time":176.914676089,"data":"# Languages\n"}
+,{"stream_name":"stderr","time":176.914679879,"data":"unknown\n"}
+,{"stream_name":"stderr","time":176.91468363,"data":"\n"}
+,{"stream_name":"stderr","time":176.914687455,"data":"# Lyric\n"}
+,{"stream_name":"stderr","time":176.914691223,"data":"[Instrumental]\u003c|endoftext|\u003e\n"}
+,{"stream_name":"stderr","time":176.91469533,"data":"2026-11-26 11:03:37.684 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:125 - ======================================================================\n"}
+,{"stream_name":"stderr","time":176.914699695,"data":"\n"}
+,{"stream_name":"stderr","time":177.017634371,"data":"2026-11-26 11:03:37.787 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:110 - [preprocess_batch] Inferring prompt embeddings...\n"}
+,{"stream_name":"stderr","time":177.849181322,"data":"2026-11-26 11:03:38.619 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:113 - [preprocess_batch] Inferring lyric embeddings...\n"}
+,{"stream_name":"stderr","time":177.849315264,"data":"2026-11-26 11:03:38.619 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:173 - [service_generate] Generating audio... (DiT backend: PyTorch (cuda))\n"}
+,{"stream_name":"stderr","time":178.534885228,"data":"2026-11-26 11:03:39.305 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:276 - [service_generate] DiT diffusion via PyTorch (cuda)...\n"}
+,{"stream_name":"stderr","time":178.893690266,"data":"2026-11-26 11:03:39.663 | INFO     | acestep.models.common.dcw_correction:__init__:98 - [DCW] Active — mode=double, scaler=0.0500, high_scaler=0.0200, wavelet='haar'\n"}
+,{"stream_name":"stderr","time":180.86786353,"data":"2026-11-26 11:03:41.638 | INFO     | acestep.models.common.dcw_loader:get:84 - [DCW] Built DWT1D for wavelet='haar' (low-pass filter taps=2, device=cuda:0, dtype=torch.float16).\n"}
+,{"stream_name":"stderr","time":188.172334353,"data":"2026-11-26 11:03:48.942 | INFO     | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:42 - [generate_music] Model generation completed. Decoding latents...\n"}
+,{"stream_name":"stderr","time":188.173279325,"data":"2026-11-26 11:03:48.943 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:64 - [generate_music] pred_latents: torch.Size([3, 2150, 64]), dtype=torch.float16\n"}
+,{"stream_name":"stderr","time":188.173349869,"data":"2026-11-26 11:03:48.943 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:65 - [generate_music] time_costs: {'encoder_time_cost': 0.1822512149810791, 'diffusion_time_cost': 9.454269409179688, 'diffusion_per_step_time_cost': 1.181783676147461, 'total_time_cost': 9.636520624160767, 'offload_time_cost': 0.0}\n"}
+,{"stream_name":"stderr","time":188.58830689,"data":"2026-11-26 11:03:49.358 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:127 - [generate_music] Decoding latents with VAE...\n"}
+,{"stream_name":"stderr","time":188.592881992,"data":"2026-11-26 11:03:49.363 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:136 - [generate_music] Before VAE decode: allocated=5.92GB, max=7.29GB\n"}
+,{"stream_name":"stderr","time":188.593412862,"data":"2026-11-26 11:03:49.363 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:154 - [generate_music] Effective free VRAM before VAE decode: 8.50 GB\n"}
+,{"stream_name":"stderr","time":188.593462374,"data":"2026-11-26 11:03:49.363 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:172 - [generate_music] Using tiled VAE decode to reduce VRAM usage...\n"}
+,{"stream_name":"stderr","time":188.593941471,"data":"2026-11-26 11:03:49.364 | DEBUG    | acestep.core.generation.handler.memory_utils:_get_auto_decode_chunk_size:108 - [_get_auto_decode_chunk_size] Effective free VRAM: 8.50 GB\n"}
+,{"stream_name":"stderr","time":188.594427997,"data":"2026-11-26 11:03:49.364 | DEBUG    | acestep.core.generation.handler.memory_utils:_should_offload_wav_to_cpu:131 - [_should_offload_wav_to_cpu] Effective free VRAM: 8.50 GB\n"}
+,{"stream_name":"stderr","time":188.594470472,"data":"2026-11-26 11:03:49.364 | INFO     | acestep.core.generation.handler.vae_decode:tiled_decode:56 - [tiled_decode] chunk_size=128, offload_wav_to_cpu=True, latents_shape=torch.Size([3, 64, 2150])\n"}
+,{"stream_name":"stderr","time":188.594599092,"data":"2026-11-26 11:03:49.365 | INFO     | acestep.core.generation.handler.vae_decode_chunks:_tiled_decode_inner:19 - [tiled_decode] Batch size 3 \u003e 1; decoding samples sequentially to save VRAM\n"}
+,{"stream_name":"stderr","time":188.594645748,"data":"2026-11-26 11:03:49.365 | WARNING  | acestep.core.generation.handler.vae_decode_chunks:_tiled_decode_inner:39 - [tiled_decode] Reduced overlap from 64 to 32 for chunk_size=128\n"}
+,{"stream_name":"stderr","time":192.166586948,"data":"2026-11-26 11:03:52.936 | WARNING  | acestep.core.generation.handler.vae_decode_chunks:_tiled_decode_inner:39 - [tiled_decode] Reduced overlap from 64 to 32 for chunk_size=128\n"}
+,{"stream_name":"stderr","time":195.681485666,"data":"2026-11-26 11:03:56.451 | WARNING  | acestep.core.generation.handler.vae_decode_chunks:_tiled_decode_inner:39 - [tiled_decode] Reduced overlap from 64 to 32 for chunk_size=128\n"}
+,{"stream_name":"stderr","time":199.256795346,"data":"2026-11-26 11:04:00.027 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:193 - [generate_music] After VAE decode: allocated=6.08GB, max=7.29GB\n"}
+,{"stream_name":"stderr","time":199.631517858,"data":"2026-11-26 11:04:00.401 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:38 - [generate_music] VAE decode completed. Preparing audio tensors...\n"}
+,{"stream_name":"stderr","time":199.63159369,"data":"2026-11-26 11:04:00.402 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:50 - [generate_music] Done! Generated 3 audio tensors.\n"}
+,{"stream_name":"stderr","time":199.893031515,"data":"2026-11-26 11:04:00.663 | INFO     | acestep.inference:generate_music:1002 - [Normalization] Audio 0 BEFORE: Peak=1.0000, Target=-1.0dB\n"}
+,{"stream_name":"stderr","time":199.94677286,"data":"2026-11-26 11:04:00.717 | INFO     | acestep.inference:generate_music:1007 - [Normalization] Audio 0 AFTER: Peak=0.8913\n"}
+,{"stream_name":"stderr","time":200.811948049,"data":"2026-11-26 11:04:01.582 | DEBUG    | acestep.audio_utils:save_audio:319 - [AudioSaver] Saved audio to /tmp/acestep-out/2d0bd70a-bd65-1165-21bf-d59427d1d2b3.wav (wav, 48000Hz)\n"}
+,{"stream_name":"stderr","time":200.831011425,"data":"2026-11-26 11:04:01.601 | INFO     | acestep.inference:generate_music:1002 - [Normalization] Audio 1 BEFORE: Peak=1.0000, Target=-1.0dB\n"}
+,{"stream_name":"stderr","time":200.885166973,"data":"2026-11-26 11:04:01.655 | INFO     | acestep.inference:generate_music:1007 - [Normalization] Audio 1 AFTER: Peak=0.8913\n"}
+,{"stream_name":"stderr","time":200.91907102,"data":"2026-11-26 11:04:01.689 | DEBUG    | acestep.audio_utils:save_audio:319 - [AudioSaver] Saved audio to /tmp/acestep-out/62e2e3ba-6503-82b4-a48d-69f1771c3a6d.wav (wav, 48000Hz)\n"}
+,{"stream_name":"stderr","time":200.934587977,"data":"2026-11-26 11:04:01.704 | INFO     | acestep.inference:generate_music:1002 - [Normalization] Audio 2 BEFORE: Peak=1.0000, Target=-1.0dB\n"}
+,{"stream_name":"stderr","time":200.999097706,"data":"2026-11-26 11:04:01.769 | INFO     | acestep.inference:generate_music:1007 - [Normalization] Audio 2 AFTER: Peak=0.8913\n"}
+,{"stream_name":"stderr","time":201.050051283,"data":"2026-11-26 11:04:01.820 | DEBUG    | acestep.audio_utils:save_audio:319 - [AudioSaver] Saved audio to /tmp/acestep-out/31eed283-6f45-edc3-24cf-556c9b932151.wav (wav, 48000Hz)\n"}
+,{"stream_name":"stdout","time":205.619125278,"data":"[    205 s] generate done in 95 s\n"}
+,{"stream_name":"stdout","time":205.619618772,"data":"[    205 s] finished\n"}
+,{"stream_name":"stderr","time":207.902617312,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":207.902652576,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":208.17171605,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":208.1717483,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":209.122842504,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":210.149189312,"data":"[NbConvertApp] Writing 292393 bytes to __results__.html\n"}
+]

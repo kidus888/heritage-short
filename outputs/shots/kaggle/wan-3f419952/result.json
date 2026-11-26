@@ -1,0 +1,71 @@
+{
+  "setup": {
+    "clone_s": 1.1,
+    "install_s": 30.3,
+    "download_s": 138.2,
+    "load_s": 250.4
+  },
+  "shots": {
+    "s02": {
+      "status": "ok",
+      "attempts": [
+        {
+          "frame_num": 121,
+          "max_area": 901120,
+          "seconds": 240.6,
+          "error": "OOM: CUDA out of memory. Tried to allocate 320.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 146.81 MiB is free. Including non-PyTorch memory, this process has 14.42 GiB memory in use. Of the allocated memory 14.25 GiB is allocated by PyTorch, and 32.94 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_",
+          "peak_vram_gb": 15.31
+        },
+        {
+          "frame_num": 121,
+          "max_area": 506880,
+          "seconds": 1780.7,
+          "peak_vram_gb": 14.28
+        }
+      ],
+      "frame_num": 121,
+      "max_area": 506880,
+      "seconds": 1780.7,
+      "peak_vram_gb": 14.28,
+      "attempt": 2,
+      "shape": [
+        3,
+        121,
+        512,
+        960
+      ]
+    },
+    "s05": {
+      "status": "ok",
+      "attempts": [
+        {
+          "frame_num": 121,
+          "max_area": 901120,
+          "seconds": 223.8,
+          "error": "OOM: CUDA out of memory. Tried to allocate 320.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 114.81 MiB is free. Including non-PyTorch memory, this process has 14.45 GiB memory in use. Of the allocated memory 14.26 GiB is allocated by PyTorch, and 52.86 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_",
+          "peak_vram_gb": 15.31
+        },
+        {
+          "frame_num": 121,
+          "max_area": 506880,
+          "seconds": 1786.9,
+          "peak_vram_gb": 14.28
+        }
+      ],
+      "frame_num": 121,
+      "max_area": 506880,
+      "seconds": 1786.9,
+      "peak_vram_gb": 14.28,
+      "attempt": 2,
+      "shape": [
+        3,
+        121,
+        512,
+        960
+      ]
+    }
+  },
+  "elapsed_s": 4487.2,
+  "gpu": "Tesla T4",
+  "vae_device": "cuda:1"
+}

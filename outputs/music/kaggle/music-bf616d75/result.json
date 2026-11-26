@@ -1,0 +1,28 @@
+{
+  "setup": {
+    "clone_s": 2.0,
+    "environment_s": 78.6,
+    "weights_s": 28.6,
+    "generate_s": 95.2
+  },
+  "elapsed_s": 204.5,
+  "gpu": "Tesla T4",
+  "torch": "2.10.0+cu128",
+  "load_s": 35.2,
+  "generate_s": 24.8,
+  "candidates": [
+    {
+      "file": "score-1.wav",
+      "seed": 7
+    },
+    {
+      "file": "score-2.wav",
+      "seed": 8
+    },
+    {
+      "file": "score-3.wav",
+      "seed": 9
+    }
+  ],
+  "status": "ok"
+}

@@ -10,6 +10,7 @@ flash-attn and runs bf16 ten times slower than fp16 (measured by make smoke-gpu)
 Writes /kaggle/working/result.json and one <shot>.mp4 per finished shot.
 """
 import base64
+import contextlib
 import gc
 import io
 import json
@@ -109,6 +110,29 @@ def load():
                        t5_cpu=True, convert_model_dtype=True)
     report["gpu"] = torch.cuda.get_device_name(0)
 
+    # First run (2026-11-26): out of memory before step 1 with the fp16 DiT (~10 GB) and the fp32
+    # VAE (~2.8 GB) on one 15 GB T4. The VAE only encodes the keyframe and decodes the result,
+    # so it lives on the session's second T4 (or the CPU) and tensors cross over at those points.
+    vae_dev = torch.device("cuda:1") if torch.cuda.device_count() > 1 else torch.device("cpu")
+    vae = pipe.vae
+    vae.model.to(vae_dev)
+    vae.scale = [s.to(vae_dev) for s in vae.scale]
+    vae.device = vae_dev
+    encode, decode = vae.encode, vae.decode
+
+    def encode_elsewhere(videos):
+        with torch.cuda.device(vae_dev) if vae_dev.type == "cuda" else contextlib.nullcontext():
+            out = encode([v.to(vae_dev) for v in videos])
+        return [z.to("cuda:0") for z in out]
+
+    def decode_elsewhere(zs):
+        with torch.cuda.device(vae_dev) if vae_dev.type == "cuda" else contextlib.nullcontext():
+            out = decode([z.to(vae_dev) for z in zs])
+        return [v.cpu() for v in out]  # save_video works on CPU tensors
+
+    vae.encode, vae.decode = encode_elsewhere, decode_elsewhere
+    report["vae_device"] = str(vae_dev)
+
 
 def generate(shot):
     from PIL import Image
@@ -145,8 +169,11 @@ def generate(shot):
             entry["attempts"].append(record)
             break
         except torch.cuda.OutOfMemoryError as exc:
-            entry["attempts"].append({**a, "seconds": round(time.time() - t, 1), "error": f"OOM: {exc}"[:400]})
+            entry["attempts"].append({**a, "seconds": round(time.time() - t, 1), "error": f"OOM: {exc}"[:400],
+                                      "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2)})
             log(f"{shot['id']} out of memory; trying a smaller frame size")
+            del exc
+            pipe.model.cpu()  # an OOM mid-sampling leaves the DiT and its activations on the GPU
         except Exception as exc:
             entry["attempts"].append({**a, "seconds": round(time.time() - t, 1),
                                       "error": f"{type(exc).__name__}: {exc}"[:400],

@@ -1,0 +1,46 @@
+{
+  "setup": {
+    "clone_s": 1.7,
+    "install_s": 24.4,
+    "download_s": 156.2,
+    "load_s": 221.8
+  },
+  "shots": {
+    "s02": {
+      "status": "failed",
+      "attempts": [
+        {
+          "frame_num": 121,
+          "max_area": 901120,
+          "seconds": 216.5,
+          "error": "OOM: CUDA out of memory. Tried to allocate 1.88 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.39 GiB is free. Including non-PyTorch memory, this process has 13.17 GiB memory in use. Of the allocated memory 13.03 GiB is allocated by PyTorch, and 11.62 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segm"
+        },
+        {
+          "frame_num": 121,
+          "max_area": 506880,
+          "seconds": 206.2,
+          "error": "OOM: CUDA out of memory. Tried to allocate 176.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 22.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.30 GiB is allocated by PyTorch, and 111.20 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_"
+        }
+      ]
+    },
+    "s05": {
+      "status": "failed",
+      "attempts": [
+        {
+          "frame_num": 121,
+          "max_area": 901120,
+          "seconds": 212.2,
+          "error": "OOM: CUDA out of memory. Tried to allocate 1.88 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.35 GiB is free. Including non-PyTorch memory, this process has 13.21 GiB memory in use. Of the allocated memory 13.03 GiB is allocated by PyTorch, and 51.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segm"
+        },
+        {
+          "frame_num": 121,
+          "max_area": 506880,
+          "seconds": 211.2,
+          "error": "OOM: CUDA out of memory. Tried to allocate 176.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 22.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.30 GiB is allocated by PyTorch, and 111.12 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_"
+        }
+      ]
+    }
+  },
+  "elapsed_s": 1251.3,
+  "gpu": "Tesla T4"
+}

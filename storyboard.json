@@ -139,7 +139,7 @@
           "timeout_s": 5400,
           "queue_timeout_s": null
         },
-        "chosen": null
+        "chosen": 2
       }
     }
   },

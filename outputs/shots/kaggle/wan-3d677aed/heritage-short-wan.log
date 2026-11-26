@@ -1,0 +1,34 @@
+[{"stream_name":"stdout","time":2.427078583,"data":"[      2 s] clone done in 2 s\n"}
+,{"stream_name":"stderr","time":8.628718255,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":8.628745247,"data":"moviepy 1.0.3 requires decorator\u003c5.0,\u003e=4.0.2, but you have decorator 5.3.1 which is incompatible.\n"}
+,{"stream_name":"stdout","time":26.821395936000002,"data":"[     26 s] install done in 24 s\n"}
+,{"stream_name":"stderr","time":27.503089843,"data":"\rFetching 12 files:   0%|          | 0/12 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":183.053741852,"data":"\rFetching 12 files:   8%|▊         | 1/12 [00:00\u003c00:03,  3.57it/s]\rFetching 12 files:  42%|████▏     | 5/12 [00:00\u003c00:00, 10.73it/s]\rFetching 12 files:  58%|█████▊    | 7/12 [00:04\u003c00:04,  1.18it/s]\rFetching 12 files:  67%|██████▋   | 8/12 [00:05\u003c00:03,  1.07it/s]\rFetching 12 files:  75%|███████▌  | 9/12 [00:41\u003c00:26,  8.94s/it]\rFetching 12 files:  83%|████████▎ | 10/12 [02:35\u003c01:10, 35.14s/it]\rFetching 12 files: 100%|██████████| 12/12 [02:35\u003c00:00, 20.65s/it]\rFetching 12 files: 100%|██████████| 12/12 [02:35\u003c00:00, 12.98s/it]\n"}
+,{"stream_name":"stdout","time":183.053984282,"data":"[    182 s] download done in 156 s\n"}
+,{"stream_name":"stderr","time":402.802826921,"data":"\rLoading checkpoint shards:   0%|          | 0/3 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:  33%|███▎      | 1/3 [00:39\u003c01:18, 39.19s/it]\rLoading checkpoint shards:  67%|██████▋   | 2/3 [01:19\u003c00:39, 39.66s/it]\rLoading checkpoint shards: 100%|██████████| 3/3 [01:19\u003c00:00, 21.87s/it]\rLoading checkpoint shards: 100%|██████████| 3/3 [01:19\u003c00:00, 26.62s/it]\n"}
+,{"stream_name":"stderr","time":404.801225814,"data":"There are modules in WanModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stdout","time":404.809287227,"data":"[    404 s] load done in 222 s\n"}
+,{"stream_name":"stdout","time":404.874565298,"data":"[    404 s] s02 attempt 1: {'frame_num': 121, 'max_area': 901120}\n"}
+,{"stream_name":"stderr","time":613.500476696,"data":"/tmp/Wan2.2/wan/modules/vae2_2.py:1028: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":613.500516321,"data":"  with amp.autocast(dtype=self.dtype):\n"}
+,{"stream_name":"stderr","time":621.337089642,"data":"\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":621.337221512,"data":"[    621 s] s02 out of memory; trying a smaller frame size\n"}
+,{"stream_name":"stdout","time":621.599389729,"data":"[    621 s] s02 attempt 2: {'frame_num': 121, 'max_area': 506880}\n"}
+,{"stream_name":"stderr","time":827.808366564,"data":"\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":827.808403061,"data":"[    827 s] s02 out of memory; trying a smaller frame size\n"}
+,{"stream_name":"stdout","time":828.103275012,"data":"[    827 s] s02: failed\n"}
+,{"stream_name":"stdout","time":828.110328823,"data":"[    827 s] s05 attempt 1: {'frame_num': 121, 'max_area': 901120}\n"}
+,{"stream_name":"stderr","time":1040.358406059,"data":"\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":1040.358460187,"data":"[   1040 s] s05 out of memory; trying a smaller frame size\n"}
+,{"stream_name":"stdout","time":1040.612688659,"data":"[   1040 s] s05 attempt 2: {'frame_num': 121, 'max_area': 506880}\n"}
+,{"stream_name":"stderr","time":1251.782906416,"data":"\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\r  0%|          | 0/30 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":1251.782914644,"data":"[   1251 s] s05 out of memory; trying a smaller frame size\n"}
+,{"stream_name":"stdout","time":1252.095133085,"data":"[   1251 s] s05: failed\n"}
+,{"stream_name":"stdout","time":1252.09554759,"data":"[   1251 s] finished\n"}
+,{"stream_name":"stderr","time":1260.153667123,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1260.153699601,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1260.359168668,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1260.359195175,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1261.113451375,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1262.018806504,"data":"[NbConvertApp] Writing 833354 bytes to __results__.html\n"}
+]

@@ -127,7 +127,10 @@ def wan_fitted(doc: dict[str, Any], shot: dict[str, Any], raw: Path) -> Path:
     w, h = size(doc)
     fps, n = doc["meta"]["fps"], frames(doc, shot)
     factor = (n / fps) / seconds(raw)
-    vf = (f"setpts={factor:.5f}*PTS,framerate=fps={fps},scale={w}:{h}:flags=lanczos,"
+    # Wan's fallback size (960x512) is wider than the film (1280x704): cover the frame and crop
+    # the sides, so the picture is not squeezed.
+    vf = (f"setpts={factor:.5f}*PTS,framerate=fps={fps},"
+          f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
           f"tpad=stop_mode=clone:stop_duration=1,format=yuv420p")
     out = output_path(STAGE, f"{shot['id']}_wanfit", cache_key(STAGE, "ffmpeg retime", vf, None, {}, upstream=[raw]),
                       "mp4")
