@@ -97,5 +97,5 @@ smoke.json                 settings for make smoke and make smoke-gpu
 
 Private family details (full names, addresses) are kept out of every prompt sent to an external API.
 
-**This repository's licence** ([LICENSE](LICENSE)): the code is MIT; the film and generated media in
-`outputs/` are CC BY-NC 4.0. The font and the models keep their own licences.
+**This repository's licences:** the code is MIT ([LICENSE](LICENSE)); the film and generated media in
+`outputs/` are CC BY-NC 4.0 ([LICENSE-media.md](LICENSE-media.md)). The font and the models keep their own licences.
