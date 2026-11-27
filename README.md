@@ -96,3 +96,6 @@ smoke.json                 settings for make smoke and make smoke-gpu
 | Abyssinica SIL font | SIL Open Font License 1.1 |
 
 Private family details (full names, addresses) are kept out of every prompt sent to an external API.
+
+**This repository's licence** ([LICENSE](LICENSE)): the code is MIT; the film and generated media in
+`outputs/` are CC BY-NC 4.0. The font and the models keep their own licences.
