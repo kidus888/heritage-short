@@ -85,14 +85,32 @@ The plan calls for two tests with three or more people each, asking:
 - Where did your attention drift?
 - Which words sounded wrong?
 
-### Test 1: radio cut (narration over a drone, `make radio`)
+### Test 1: radio cut (voice only)
 
-**Not run.** The radio cut was built on 25–26 Nov to check length and pacing, but no one outside
-the project listened to it. The pictures were made without an outside listening test, so the narration cut
-(109 s down to 75 s) was based on the measured length alone, not on audience reactions. Test 2 below
-is the only audience test. Running Test 1 before any pictures is the first thing to do differently
-next time: the "fruit of her sweat" line and the unclear relationship (Test 2) could have been caught
-before any images were made.
+- **Date, people:** 30 Nov 2026. Three friends, different people from Test 2, none of whom had seen
+  the film. Each listened only to the voice-only radio cut (the Amharic narration over the
+  placeholder drone, `outputs/radio/radio-10ec7498.mp4`, sent as an MP3) and answered in writing.
+  The plan puts this test before any pictures are made; here it ran after the film was finished.
+- **What they said** (answers to question 4, which words sounded wrong, are not included here):
+
+  | | Friend 1 | Friend 2 | Friend 3 |
+  |---|---|---|---|
+  | What was it about? | A grandmother's sacrifice to support her *grandson's* education | A grandmother selling her goods to buy school supplies for her *grandson* | The importance of family sacrifice and education |
+  | What did you feel at the end? | Happy and emotional | Touched by her love and kindness | Inspired and emotional |
+  | Where did your attention drift? | During the slower parts of the journey | During the market description | A little during the middle narration |
+
+  **What this tells us:**
+  - **The story and the feeling work by voice alone.** All three understood the
+    sacrifice-for-education story and ended moved, without any pictures.
+  - **The relationship is unclear in the Amharic itself.** Two of three heard the boy as her
+    *grandson*, as in Test 2. So the problem isn't only the English subtitle: the narration never
+    says plainly that he is her son.
+  - **The middle drags.** Listeners drifted during the journey and the market (s02–s05), the same
+    stretch where Test 2's viewers drifted.
+- **What changed:** nothing in this version of the film. Test 1 confirms Test 2's next steps and
+  changes one of them: making clear that the boy is her son needs the Amharic line for s02 to change,
+  not only its subtitle. That is one new narration call, plus a new music job if the film's length
+  changes.
 
 ### Test 2: near-final cut (the 9:16 film)
 
