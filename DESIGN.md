@@ -85,17 +85,43 @@ The plan calls for two tests with three or more people each, asking:
 - Where did your attention drift?
 - Which words sounded wrong?
 
-**TO FILL IN (author):** for each test, who watched or listened (relationship, not names), what they
-said, and what changed as a result. Name the storyboard change or commit that each comment led to.
-
 ### Test 1: radio cut (narration over a drone, `make radio`)
 
-- Date, people:
-- What they said:
-- What changed:
+**Not run.** The radio cut was built on 25–26 Nov to check length and pacing, but no one outside
+the project listened to it. The pictures were made without an outside listening test, so the narration cut
+(109 s down to 75 s) was based on the measured length alone, not on audience reactions. Test 2 below
+is the only audience test. Running Test 1 before any pictures is the first thing to do differently
+next time: the "fruit of her sweat" line and the unclear relationship (Test 2) could have been caught
+before any images were made.
 
-### Test 2: near-final cut
+### Test 2: near-final cut (the 9:16 film)
 
-- Date, people:
-- What they said:
-- What changed:
+- **Date, people:** 30 Nov 2026. Three friends, all Amharic speakers. Each watched the 9:16 film
+  (`film_9x16-6489f05b.mp4`) on their own phone and answered the four questions in writing.
+  The film was already finished when this test ran.
+- **What they said:**
+
+  | | Friend 1 | Friend 2 | Friend 3 |
+  |---|---|---|---|
+  | What was it about? | A hardworking grandmother who sacrificed to support her *grandson's* education | A grandmother who sold her goods to buy school supplies for her *grandson* | Love, family sacrifice and the importance of education |
+  | What did you feel at the end? | Emotional and touched; reminded of what grandparents sacrifice | Happy and inspired; a small sacrifice meant so much to the child | Emotional and grateful for the sacrifices people make for our future |
+  | Where did your attention drift? | A little during the walking scenes, which felt slow | During some narration, which was slower than the pictures | Slightly in the middle, while the grandmother walks the road |
+  | Which words sounded wrong? | "Fruit of her sweat"; suggested "fruits of her hard work" | "Were the fruit of her sweat" | "Fruit of her sweat"; suggested "the result of her hard work" |
+
+  **What this tells us:**
+  - **The feeling landed.** All three ended moved, grateful or inspired, which is the gratitude the
+    brief aimed for.
+  - **The relationship didn't.** Two of three read the boy as her *grandson*. He is her son, the
+    narrator's father, and the s02 subtitle ("took my father, then a small boy") did not make that
+    clear enough.
+  - **One subtitle reads as a literal translation.** All three flagged s06's "the coins in her hand
+    were the fruit of her sweat", a word-for-word rendering of the Amharic idiom.
+  - **The walk drags.** All three drifted during the walking shots (s02–s04).
+- **What changed:** nothing in this version of the film. Three changes are recorded as next steps:
+  1. s06's subtitle: "the fruit of her sweat" → "the reward for her hard work";
+  2. s02's subtitle: "took my father" → "took her son, my father", so the boy's relationship is clear;
+  3. a tighter walk (s02–s04). Shot lengths follow the Amharic voice, so this means shorter narration
+     lines, a new recording and a new music job.
+
+  The two subtitle fixes change no model output (the Amharic stays the same); only the film is
+  re-rendered.
