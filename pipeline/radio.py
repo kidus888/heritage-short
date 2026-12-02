@@ -9,7 +9,6 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
 
 from pipeline import narration
 from pipeline.common import config, storyboard

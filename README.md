@@ -49,6 +49,13 @@ Edit `storyboard.json`, run `make validate`, then `make film`: only the stages w
 
 Each stage also runs alone, e.g. `python -m pipeline.narration --shot s03`.
 
+## Tests and CI
+
+`make check` runs `make validate`, ruff and the tests (`tests/`). The tests run offline with no keys,
+never touch `runs.jsonl`, and include the promise above: on the committed `outputs/`, every model stage
+is a cache hit. On every push, GitHub Actions (`.github/workflows/ci.yml`) runs `make check`, then
+`make film` on a fresh runner with no `.env` and fails if `runs.jsonl` changed.
+
 ## How it works
 
 The full design is in [ARCHITECTURE.md](ARCHITECTURE.md); measured costs and free-tier limits are in
@@ -76,6 +83,7 @@ storyboard.json            the contract (validated by make validate)
 schema/                    JSON Schema for it
 story/                     story notes and the draft settings (script.json)
 pipeline/                  one script per stage; shared helpers in pipeline/common/
+tests/                     offline tests (make test); CI in .github/workflows/ci.yml
 kaggle_jobs/               scripts that run on Kaggle GPUs
 assets/fonts/              Abyssinica SIL (SIL Open Font License), for Amharic text in the film
 outputs/                   every model output and the final films, committed (FFmpeg-only clips are rebuilt)

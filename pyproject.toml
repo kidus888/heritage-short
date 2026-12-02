@@ -1,0 +1,15 @@
+# Tool settings only: the pipeline is run with `make`, not installed as a package.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+extend-exclude = [".venv", "outputs"]
+
+[tool.ruff.lint]
+# Pyflakes (unused or undefined names) and syntax errors. Widen this list as the code is cleaned up.
+select = ["E9", "F"]

@@ -7,21 +7,16 @@ models and params come from smoke.json. Unlike the stages, this always calls the
 from __future__ import annotations
 
 import argparse
-import base64
 import json
 import sys
 from pathlib import Path
 from typing import Any, Callable
 
-import requests
-
-from pipeline.common import config, gemini
+from pipeline.common import cloudflare, config, gemini
 from pipeline.common.cache import cache_key, output_path, write_atomic
 from pipeline.common.retry import Result, call_with_fallback, call_with_retry
 
 STAGE = "smoke"
-TIMEOUT_S = 120
-CLOUDFLARE_RUN_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 
 
 def load_settings() -> dict[str, Any]:
@@ -67,34 +62,14 @@ def smoke_tts(cfg: dict[str, Any]) -> Result[str]:
                            model=cfg["model"], params=params, seed=cfg["seed"])
 
 
-def image_ext(data: bytes) -> str:
-    if data.startswith(b"\x89PNG"):
-        return "png"
-    if data.startswith(b"\xff\xd8"):
-        return "jpg"
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        return "webp"
-    raise ValueError(f"unrecognised image bytes: {data[:12]!r}")
-
-
 def smoke_image(cfg: dict[str, Any]) -> Result[str]:
+    """The same request code keyframes.py uses (common/cloudflare.py), so a broken shape fails here first."""
     params = cfg["params"]
-    url = CLOUDFLARE_RUN_URL.format(account=config.secret("CLOUDFLARE_ACCOUNT_ID"), model=cfg["model"])
-    headers = {"Authorization": f"Bearer {config.secret('CLOUDFLARE_API_TOKEN')}"}
-    # FLUX.2 models take multipart form data even for a prompt-only request.
-    form = {"prompt": cfg["prompt"], "seed": cfg["seed"], **params}
-    files = {name: (None, str(value)) for name, value in form.items()}
     key = cache_key(STAGE, cfg["model"], cfg["prompt"], cfg["seed"], params)
 
     def call() -> Result[str]:
-        resp = requests.post(url, headers=headers, files=files, timeout=TIMEOUT_S)
-        if not resp.ok:
-            raise requests.HTTPError(f"HTTP {resp.status_code}: {resp.text[:300]}", response=resp)
-        body = resp.json()
-        if body.get("success") is False:
-            raise ValueError(f"Cloudflare errors: {body.get('errors')}")
-        image = base64.b64decode(body.get("result", body)["image"])
-        out = output_path(STAGE, "image", key, image_ext(image))
+        image = cloudflare.flux(cfg["model"], {"prompt": cfg["prompt"], "seed": cfg["seed"], **params})
+        out = output_path(STAGE, "image", key, cloudflare.image_ext(image))
         write_atomic(out, image)
         cost = config.flux_klein_cost(params["width"], params["height"])
         return Result(f"{params['width']}x{params['height']}, {len(image) // 1024} KiB", cost,
