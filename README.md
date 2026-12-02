@@ -77,7 +77,8 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md); measured costs and fre
   Gemini TTS and FLUX are not bit-for-bit reproducible even with a seed, so the cache is what makes reruns identical.
 - **Log.** Every real model call appends one line to `runs.jsonl`: time, stage, shot, provider, model,
   params, seed, attempt, status, latency, GPU seconds and a cost equivalent (list prices; Kaggle GPU time
-  priced at Google Cloud on-demand rates). Cache hits write nothing.
+  priced at Google Cloud on-demand rates), plus the command's `run_id` and the code's `git_sha` (and whether
+  it had uncommitted changes). `schema/runs.schema.json` describes a line. Cache hits write nothing.
 - **Retries.** Up to 3 attempts with exponential backoff on 429, 5xx and timeouts, then the stage's
   fallback (a second Gemini model; Ken Burns for a failed Wan shot). Kaggle jobs are not pushed twice,
   to avoid spending GPU quota twice; checking a job's status and downloading its outputs cost nothing,
@@ -89,7 +90,7 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md); measured costs and fre
 
 ```
 storyboard.json            the contract (validated by make validate)
-schema/                    JSON Schema for it
+schema/                    JSON Schemas for it and for a runs.jsonl line
 story/                     story notes and the draft settings (script.json)
 pipeline/                  one script per stage; shared helpers in pipeline/common/
 tests/                     offline tests (make test); CI in .github/workflows/ci.yml

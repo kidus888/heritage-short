@@ -5,7 +5,6 @@ These read the real storyboard.json, outputs/ and runs.jsonl, and write nothing.
 from __future__ import annotations
 
 import json
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +13,7 @@ import pytest
 from pipeline import keyframes, music, narration, shots
 from pipeline.common import config, storyboard
 
-from conftest import REQUIRED_LOG_FIELDS
+from conftest import LOG_SCHEMA, REQUIRED_LOG_FIELDS, log_errors
 
 
 @pytest.fixture
@@ -46,16 +45,15 @@ def committed_log() -> list[dict[str, Any]]:
     return [json.loads(line) for line in config.RUNS_LOG.read_text(encoding="utf-8").splitlines()]
 
 
-def test_runs_log_lines_follow_agents_md() -> None:
+def test_the_log_schema_requires_the_agents_md_fields() -> None:
+    assert LOG_SCHEMA.schema["required"] == list(REQUIRED_LOG_FIELDS)
+
+
+def test_runs_log_lines_match_the_schema() -> None:
     rows = committed_log()
     assert rows
     for i, r in enumerate(rows, start=1):
-        missing = [f for f in REQUIRED_LOG_FIELDS if f not in r]
-        assert not missing, f"runs.jsonl line {i} lacks {missing}"
-        assert r["status"] in ("ok", "retry", "failed"), i
-        assert 1 <= r["attempt"] <= 3, i
-        assert r["latency_s"] >= 0, i
-        assert datetime.fromisoformat(r["ts"]).tzinfo is not None, i
+        assert not log_errors(r), f"runs.jsonl line {i}: {log_errors(r)}"
 
 
 def test_runs_log_never_holds_a_prompt() -> None:

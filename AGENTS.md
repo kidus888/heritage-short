@@ -28,8 +28,10 @@ Each stage also runs alone: `python -m pipeline.<stage> [--shot s03]`.
    Output path: `outputs/<stage>/<shot_id>-<hash8>.<ext>`. If the file exists, skip the call.
 2. **Log.** Every real model call appends one JSON line to `runs.jsonl` through
    `pipeline/common/log.py`: ts, stage, shot_id, provider, model, params, seed, attempt,
-   status, latency_s, gpu_s, cost_equiv_usd. Cache hits write nothing, so a rerun after
-   one edit adds exactly one line.
+   status, latency_s, gpu_s, cost_equiv_usd, then run_id (one per command), git_sha and
+   git_dirty (uncommitted changes in `pipeline/` or `kaggle_jobs/`). Lines from before
+   2 Dec 2026 lack the last three. `schema/runs.schema.json` describes a line.
+   Cache hits write nothing, so a rerun after one edit adds exactly one line.
 3. **Retry.** Up to 3 attempts with exponential backoff on 429, 5xx and timeouts,
    then the stage's fallback.
 4. **Secrets.** Keys come only from `.env` (python-dotenv). Never print, log or commit them.

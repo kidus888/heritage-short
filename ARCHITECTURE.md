@@ -128,9 +128,16 @@ There is one line per real request, including failed attempts:
 - `ts`, `stage`, `shot_id`, `provider`, `model`, `params`, `seed`
 - `attempt` and `status`: `ok`, `retry` (another attempt follows) or `failed`
 - `latency_s`, `gpu_s`, `cost_equiv_usd`
+- `run_id`: one per command, so the attempts and fallbacks of one `make narration` group together
+- `git_sha` and `git_dirty`: the commit of the code, and whether `pipeline/` or `kaggle_jobs/` had
+  uncommitted changes. The cache key covers the storyboard and the input files but not the code, so
+  `git_dirty: true` marks an output that the committed code may not reproduce.
 
 Extras where they apply: the output path, the error, token counts, audio length, peak VRAM, Kaggle setup
-times.
+times. `schema/runs.schema.json` describes a line: the AGENTS.md fields are required; `run_id`, `git_sha`
+and `git_dirty` are optional because lines before 2 Dec 2026 lack them. It also rejects a `prompt` field and
+absolute output paths, which would show the home folder. The tests check every committed line, and every
+line the tests write, against it.
 
 Prompts are deliberately not logged, because they can carry family details. Every line passes through
 `scrub()`. Cache hits write nothing, so an edit to one shot adds exactly one line. COSTS.md is built from
