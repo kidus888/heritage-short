@@ -54,10 +54,15 @@ Each stage also runs alone, e.g. `python -m pipeline.narration --shot s03`.
 
 ## Tests and CI
 
-`make check` runs `make validate`, ruff and the tests (`tests/`). The tests run offline with no keys,
+`make check` runs `make validate`, ruff, `make privacy` and the tests (`tests/`). The tests run offline with no keys,
 never touch `runs.jsonl`, and include the promise above: on the committed `outputs/`, every model stage
 is a cache hit. On every push, GitHub Actions (`.github/workflows/ci.yml`) runs `make check`, then
 `make film` on a fresh runner with no `.env` and fails if `runs.jsonl` changed.
+
+**Privacy.** `make hooks` turns on a pre-commit check (`.githooks/pre-commit`) that blocks a commit adding
+any `.env` value, any term listed in `.private-terms` (git-ignored; see `.private-terms.example`), an `.env`
+or credentials file, an oversized file, or a non-no-reply author email. `make privacy` runs the same check
+on every tracked file. It prints key names and term line numbers, never the values.
 
 ## How it works
 

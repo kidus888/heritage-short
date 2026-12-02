@@ -9,3 +9,6 @@ outputs/**/tmp*/
 outputs/shots/*_kb-*.mp4
 outputs/shots/*_wanfit-*.mp4
 outputs/radio/*.mp4
+
+# Private names and details for the pre-commit check (see .private-terms.example).
+.private-terms
