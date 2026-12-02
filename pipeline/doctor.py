@@ -18,15 +18,16 @@ from pipeline import assemble
 from pipeline.common import config
 
 # Every FFmpeg filter each script uses. Keep in step with the filter graphs in those scripts.
+# common/ffmpeg measures loudness for assemble, music and verify.
 FILTERS = {
     "assemble": ["adelay", "aevalsrc", "aformat", "amix", "apad", "aresample", "asplit", "atrim", "concat",
-                 "crop", "ebur128", "fade", "format", "loudnorm", "scale", "setsar", "sidechaincompress",
+                 "crop", "fade", "format", "loudnorm", "scale", "setsar", "sidechaincompress",
                  "subtitles", "tpad", "volume"],
     "shots": ["crop", "format", "framerate", "scale", "setpts", "tpad", "zoompan"],
     "keyframes": ["drawbox", "format", "scale", "setsar", "xstack"],
     "radio": ["adelay", "aevalsrc", "afade", "aformat", "amix", "apad", "aresample", "asplit", "atrim", "color",
               "concat", "loudnorm", "sidechaincompress", "tremolo", "volume"],
-    "music": ["ebur128"],
+    "common/ffmpeg": ["ebur128"],
 }
 ENCODERS = {
     "assemble": ["libx264", "aac", "pcm_f32le", "pcm_s24le"],
@@ -93,7 +94,7 @@ def run() -> int:
 
     fonts = sorted((config.ROOT / assemble.FONTS).glob("*.ttf"))
     report("ok" if fonts else "FAIL", "font",
-           ", ".join(str(f.relative_to(config.ROOT)) for f in fonts) or f"no .ttf in {assemble.FONTS}")
+           ", ".join(config.rel(f) for f in fonts) or f"no .ttf in {assemble.FONTS}")
 
     v = sys.version_info
     level = "ok" if (v.major, v.minor) == (3, 11) else ("warn" if (v.major, v.minor) > (3, 11) else "FAIL")

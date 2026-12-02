@@ -6,9 +6,13 @@ KAGGLE_API_TOKEN and KAGGLE_USERNAME come from .env and go only into the CLI's e
 Pushing a job is never retried: a second push could spend GPU quota twice. Checking a job's status
 and downloading its outputs cost nothing, so a failed check or download is tried again: one network
 blip must not abandon a job that keeps running on Kaggle.
+
+shots.py (Wan) and music.py (ACE-Step) send their settings inside the job script: job_script() puts
+them on the runner's PAYLOAD line, run_job() pushes it (or re-attaches) and reads back result.json.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -19,6 +23,7 @@ import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from pipeline.common import config
 
@@ -32,6 +37,8 @@ DOWNLOAD_ATTEMPTS = 3
 # Errors that another try cannot fix: bad credentials, or no such job.
 PERMANENT = re.compile(r"\b(401|403|404)\b")
 ATTACH_HINT = "the job may still be running on Kaggle: rerun the stage with --attach"
+# The line in kaggle_jobs/*.py that job_script() replaces with the settings.
+PAYLOAD_LINE = "PAYLOAD = {}  # __PAYLOAD__"
 
 
 class KaggleError(RuntimeError):
@@ -173,3 +180,58 @@ def download(kernel_id: str, output_dir: Path) -> None:
             print(f"   download failed ({attempt}/{DOWNLOAD_ATTEMPTS}), trying again: {str(exc)[-200:]}",
                   file=sys.stderr, flush=True)
             time.sleep(POLL_S * attempt)
+
+
+# --- jobs that carry their settings in the script (shots.py, music.py) ----------------------------
+
+@dataclass
+class Outcome:
+    """What a payload job left behind. A Kaggle failure is kept here, not raised, so the stage can log it."""
+    report: dict[str, Any]  # the job's result.json, or {} if none came back
+    wall_s: float | None    # push to finish; None if the job failed on Kaggle's side
+    error: str | None       # why the job failed (secrets scrubbed); None if it finished
+
+
+def job_script(runner: Path, payload: dict[str, Any]) -> str:
+    """The runner script with its PAYLOAD line replaced by the settings.
+
+    repr() of the JSON text is a valid Python string literal, so images in the payload are base64-encoded once.
+    """
+    text = runner.read_text(encoding="utf-8")
+    if text.count(PAYLOAD_LINE) != 1:
+        raise KaggleError(f"{runner.name} needs exactly one line {PAYLOAD_LINE!r} for the settings")
+    return text.replace(PAYLOAD_LINE, f"PAYLOAD = json.loads({json.dumps(payload)!r})")
+
+
+def job_dir(stage: str, name: str, script_text: str) -> Path:
+    """Where a job's files are downloaded: named after the script's hash, so a changed job gets a new folder."""
+    return config.OUTPUTS / stage / "kaggle" / f"{name}-{hashlib.sha256(script_text.encode()).hexdigest()[:8]}"
+
+
+def run_job(script_text: str, *, filename: str, settings: dict[str, Any], output_dir: Path,
+            attach: bool) -> Outcome:
+    """Push the script as a job, or with attach wait for the copy an earlier run pushed, then read result.json.
+
+    settings is the stage's models.<stage>.params.kaggle: slug, accelerator, timeout_s, queue_timeout_s.
+    Payload jobs clone their code and download their weights, so they always have internet.
+    """
+    wall_s: float | None = None
+    error: str | None = None
+    try:
+        if attach:  # never push a copy: wait for the job that is already there
+            job = finish(settings["slug"], accelerator=settings["accelerator"], started=time.monotonic(),
+                         timeout_s=settings["timeout_s"], output_dir=output_dir)
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                script = Path(tmp) / filename
+                script.write_text(script_text, encoding="utf-8")
+                job = run_script(script, slug=settings["slug"], accelerator=settings["accelerator"],
+                                 timeout_s=settings["timeout_s"], internet=True, output_dir=output_dir,
+                                 queue_timeout_s=settings.get("queue_timeout_s"))
+        wall_s = job.wall_s
+    except KaggleError as exc:
+        error = config.scrub(str(exc))
+        print(f"job failed: {error}"[:800])
+    result = output_dir / "result.json"
+    report = json.loads(result.read_text(encoding="utf-8")) if result.exists() else {}
+    return Outcome(report, wall_s, error)

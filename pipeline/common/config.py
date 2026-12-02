@@ -16,6 +16,11 @@ ENV_FILE = ROOT / ".env"
 _SECRETS: dict[str, str] = {k: v.strip() for k, v in dotenv_values(ENV_FILE).items() if v and v.strip()}
 
 
+def rel(path: Path) -> str:
+    """A path inside the repo as printed and logged: relative, so no home folder ends up in runs.jsonl."""
+    return str(path.relative_to(ROOT))
+
+
 class MissingSecret(RuntimeError):
     pass
 

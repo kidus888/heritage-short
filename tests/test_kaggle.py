@@ -155,3 +155,67 @@ def test_a_push_error_is_a_refusal(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     cli = FakeCLI(push=[kaggle.KaggleError("kaggle kernels push failed (1): 400 Bad Request")])
     with pytest.raises(kaggle.AcceleratorRefused):
         run_script(cli, monkeypatch, tmp_path)
+
+
+# --- jobs that carry their settings in the script ------------------------------------------------
+
+RUNNER = 'import json\n\nPAYLOAD = {}  # __PAYLOAD__\n\nprint(PAYLOAD["job"])\n'
+
+
+def runner(tmp_path: Path, text: str = RUNNER) -> Path:
+    path = tmp_path / "runner.py"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_job_script_embeds_the_settings_as_valid_python(tmp_path: Path) -> None:
+    payload = {"job": {"caption": 'a "quoted" line\nበአማርኛ', "seeds": [1, 2]}, "image_b64": "AAEC/+=="}
+    text = kaggle.job_script(runner(tmp_path), payload)
+    assert kaggle.PAYLOAD_LINE not in text
+    scope: dict[str, Any] = {}
+    exec(text.replace('print(PAYLOAD["job"])', ""), scope)  # the job script runs as written
+    assert scope["PAYLOAD"] == payload
+
+
+@pytest.mark.parametrize("text", ["PAYLOAD = {}\n", RUNNER + RUNNER])
+def test_job_script_needs_exactly_one_payload_line(tmp_path: Path, text: str) -> None:
+    with pytest.raises(kaggle.KaggleError, match="exactly one line"):
+        kaggle.job_script(runner(tmp_path, text), {})
+
+
+def test_each_stage_runner_has_its_payload_line() -> None:
+    from pipeline import music, shots
+    for path in (shots.RUNNER, music.RUNNER):
+        assert path.read_text(encoding="utf-8").count(kaggle.PAYLOAD_LINE) == 1, path.name
+
+
+def test_job_dir_is_named_after_the_script() -> None:
+    # Pinned: renaming the folders would orphan the downloaded jobs in outputs/*/kaggle/.
+    assert kaggle.job_dir("music", "music", "x") == config.OUTPUTS / "music" / "kaggle" / "music-2d711642"
+
+
+SETTINGS = {"slug": SLUG, "accelerator": "NvidiaTeslaT4", "timeout_s": 3600}
+
+
+def test_run_job_with_attach_never_pushes(clock: SimpleNamespace, monkeypatch: pytest.MonkeyPatch,
+                                          tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "result.json").write_text('{"status": "ok"}', encoding="utf-8")
+    cli = FakeCLI(status=[st("complete")], output=["done"])
+    monkeypatch.setattr(kaggle, "cli", cli)
+    outcome = kaggle.run_job("script", filename="music.py", settings=SETTINGS, output_dir=out, attach=True)
+    assert cli.calls == ["status", "output"]
+    assert outcome == kaggle.Outcome({"status": "ok"}, 0.0, None)
+
+
+def test_run_job_returns_a_failure_instead_of_raising(clock: SimpleNamespace, monkeypatch: pytest.MonkeyPatch,
+                                                      tmp_path: Path) -> None:
+    monkeypatch.setitem(config._SECRETS, "KAGGLE_API_TOKEN", "tok-123456")
+    cli = FakeCLI(push=[kaggle.KaggleError("kaggle kernels push failed (1): 403 for tok-123456")])
+    monkeypatch.setattr(kaggle, "cli", cli)
+    outcome = kaggle.run_job("script", filename="music.py", settings=SETTINGS, output_dir=tmp_path / "out",
+                             attach=False)
+    assert cli.calls == ["push"]
+    assert outcome.report == {} and outcome.wall_s is None
+    assert outcome.error is not None and "403" in outcome.error and "tok-123456" not in outcome.error

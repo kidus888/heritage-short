@@ -46,7 +46,7 @@ def main() -> int:
     key = cache_key(STAGE, "|".join(accelerators), script.read_text(encoding="utf-8"), None, params)
     out = output_path(STAGE, "gpu", key, "json")
     if out.exists() and not args.force:
-        print(f"cache hit: {out.relative_to(config.ROOT)}")
+        print(f"cache hit: {config.rel(out)}")
         print(summary(json.loads(out.read_text(encoding="utf-8"))))
         return 0
 
@@ -74,7 +74,7 @@ def main() -> int:
             names = [g["name"] for g in report.get("gpus", [])]
             # gpu_s is push-to-done wall time: an upper bound on the GPU session (it includes queueing).
             return Result(report, config.gpu_cost(names, job.wall_s), gpu_s=round(job.wall_s, 1),
-                          extra={"output": str(out.relative_to(config.ROOT)), "gpus": names,
+                          extra={"output": config.rel(out), "gpus": names,
                                  "job_s": report.get("elapsed_s")})
 
         try:
@@ -87,7 +87,7 @@ def main() -> int:
             print(config.scrub(f"FAIL {type(exc).__name__}: {exc}")[:900])
             return 1
         cost = "n/a" if r.cost_equiv_usd is None else f"${r.cost_equiv_usd:.4f}"
-        print(f"ok: {out.relative_to(config.ROOT)} (cost-equivalent {cost})")
+        print(f"ok: {config.rel(out)} (cost-equivalent {cost})")
         print(summary(r.value))
         return 0
     print("no accelerator accepted the job")

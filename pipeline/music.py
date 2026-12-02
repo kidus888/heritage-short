@@ -10,17 +10,12 @@ weight revisions from models.music.params. Pick a candidate by setting models.mu
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import math
-import subprocess
 import sys
-import tempfile
-import time
 from pathlib import Path
 from typing import Any
 
-from pipeline.common import config, kaggle, storyboard
+from pipeline.common import config, ffmpeg, kaggle, storyboard
 from pipeline.common.cache import cache_key, output_path
 from pipeline.common.log import log_call
 
@@ -30,10 +25,6 @@ RUNNER = config.ROOT / "kaggle_jobs" / "music.py"
 
 def params(doc: dict[str, Any]) -> dict[str, Any]:
     return doc["models"]["music"]["params"]
-
-
-def rel(path: Path) -> str:
-    return str(path.relative_to(config.ROOT))
 
 
 def duration_s(doc: dict[str, Any]) -> int:
@@ -72,50 +63,20 @@ def chosen(doc: dict[str, Any]) -> Path | None:
     return path if path.exists() else None
 
 
-def loudness(path: Path) -> str:
-    proc = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
-                          capture_output=True, text=True)
-    lines = [l.strip() for l in proc.stderr.splitlines() if l.strip().startswith(("I:", "LRA:"))]
-    return "  ".join(lines[-2:])
-
-
-def seconds(path: Path) -> float:
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1",
-                          str(path)], capture_output=True, text=True, check=True)
-    return float(out.stdout.strip())
-
-
 def generate(doc: dict[str, Any], attach: bool) -> int:
     p, task = params(doc), doc["models"]["music"]
     paths = candidates(doc)
     if all(path.exists() for path in paths):
-        print("cache hit: " + ", ".join(rel(path) for path in paths))
+        print("cache hit: " + ", ".join(config.rel(path) for path in paths))
         return 0
     payload = {"code": p["code"], "weights": p["weights"], "job": job(doc)}
-    script_text = RUNNER.read_text(encoding="utf-8").replace(
-        "PAYLOAD = {}  # __PAYLOAD__", f"PAYLOAD = json.loads({json.dumps(payload)!r})")
-    job_dir = config.OUTPUTS / STAGE / "kaggle" / f"music-{hashlib.sha256(script_text.encode()).hexdigest()[:8]}"
-    k = p["kaggle"]
-    print(f"ACE-Step job: {payload['job']['duration']} s x {p['batch_size']} candidates; files in {rel(job_dir)}",
-          flush=True)
-    job_error, wall_s = None, None
-    with tempfile.TemporaryDirectory() as tmp:
-        script = Path(tmp) / RUNNER.name
-        script.write_text(script_text, encoding="utf-8")
-        try:
-            if attach:
-                result = kaggle.finish(k["slug"], accelerator=k["accelerator"], started=time.monotonic(),
-                                       timeout_s=k["timeout_s"], output_dir=job_dir)
-            else:
-                result = kaggle.run_script(script, slug=k["slug"], accelerator=k["accelerator"],
-                                           timeout_s=k["timeout_s"], internet=True, output_dir=job_dir,
-                                           queue_timeout_s=k.get("queue_timeout_s"))
-            wall_s = result.wall_s
-        except kaggle.KaggleError as exc:
-            job_error = config.scrub(str(exc))
-            print(f"job failed: {job_error}"[:800])
-    report_file = job_dir / "result.json"
-    report = json.loads(report_file.read_text(encoding="utf-8")) if report_file.exists() else {}
+    script_text = kaggle.job_script(RUNNER, payload)
+    job_dir = kaggle.job_dir(STAGE, "music", script_text)
+    print(f"ACE-Step job: {payload['job']['duration']} s x {p['batch_size']} candidates; "
+          f"files in {config.rel(job_dir)}", flush=True)
+    outcome = kaggle.run_job(script_text, filename=RUNNER.name, settings=p["kaggle"], output_dir=job_dir,
+                             attach=attach)
+    report, wall_s, job_error = outcome.report, outcome.wall_s, outcome.error
     log_params = {key: payload["job"][key] for key in ("duration", "inference_steps", "seeds")}
     common = dict(stage=STAGE, shot_id="score", provider=task["provider"], model=task["model"],
                   params=log_params, seed=doc["music"]["seed"], attempt=1)
@@ -131,7 +92,7 @@ def generate(doc: dict[str, Any], attach: bool) -> int:
         src.replace(dest)
     gpu_s = report.get("generate_s", 0.0) + report.get("load_s", 0.0)
     log_call(**common, status="ok", latency_s=gpu_s, gpu_s=gpu_s,
-             cost_equiv_usd=config.gpu_cost([report.get("gpu", "")], gpu_s), outputs=[rel(d) for d in paths],
+             cost_equiv_usd=config.gpu_cost([report.get("gpu", "")], gpu_s), outputs=[config.rel(d) for d in paths],
              generate_s=report.get("generate_s"), load_s=report.get("load_s"), setup=report.get("setup"),
              job_wall_s=wall_s, device=report.get("gpu"))
     print(f"ok on {report.get('gpu')}: generate {report.get('generate_s')} s, load {report.get('load_s')} s")
@@ -145,14 +106,16 @@ def main() -> int:
     try:
         doc = storyboard.load()
         code = generate(doc, args.attach)
-    except (storyboard.InvalidStoryboard, ValueError) as exc:
+        pick = params(doc).get("chosen")
+        for i, path in enumerate(candidates(doc), start=1):
+            if path.exists():
+                mark = "  <- chosen" if pick == i else ""
+                loud = ffmpeg.loudness(path)
+                print(f"  {i}: {config.rel(path)}  {ffmpeg.duration(path):.1f} s  "
+                      f"I: {loud['I']:.1f} LUFS  LRA: {loud['LRA']:.1f} LU{mark}")
+    except (storyboard.InvalidStoryboard, ValueError, kaggle.KaggleError, ffmpeg.FFmpegError) as exc:
         print(f"FAIL {type(exc).__name__}: {exc}")
         return 1
-    pick = params(doc).get("chosen")
-    for i, path in enumerate(candidates(doc), start=1):
-        if path.exists():
-            mark = "  <- chosen" if pick == i else ""
-            print(f"  {i}: {rel(path)}  {seconds(path):.1f} s  {loudness(path)}{mark}")
     if pick is None:
         print("set models.music.params.chosen in storyboard.json to pick one (assemble uses 1 until then)")
     return code

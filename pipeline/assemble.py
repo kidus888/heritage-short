@@ -12,8 +12,6 @@ outputs/assemble/.
 from __future__ import annotations
 
 import json
-import re
-import subprocess
 import sys
 import tempfile
 import textwrap
@@ -22,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline import music, narration, shots
-from pipeline.common import config, storyboard
+from pipeline.common import config, ffmpeg, storyboard
 from pipeline.common.cache import cache_key, output_path
 from pipeline.radio import DRONE, DUCK, LEAD_IN_S
 
@@ -43,23 +41,6 @@ FORMATS = {
     "9x16": {"crop": "396:704", "size": (720, 1280), "font": 40, "card": 42, "credit": 26,
              "margin_v": 260, "margin_lr": 50, "chars": 28},
 }
-
-
-def rel(path: Path) -> str:
-    return str(path.relative_to(config.ROOT))
-
-
-def ffmpeg(args: list[str]) -> str:
-    proc = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-y", *args], capture_output=True, text=True,
-                          cwd=config.ROOT)
-    if proc.returncode != 0:
-        raise RuntimeError(f"ffmpeg failed ({proc.returncode}): {proc.stderr.strip()[-1200:]}")
-    return proc.stderr
-
-
-def lufs(path: Path) -> float:
-    err = ffmpeg(["-i", str(path), "-af", "ebur128", "-f", "null", "-"])
-    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", err)[-1])
 
 
 # --- timeline ------------------------------------------------------------------------------------
@@ -188,16 +169,16 @@ def voice_track(doc: dict[str, Any], out: Path) -> None:
     n = len(labels)
     graph = ";".join(parts + ["".join(labels) + f"concat=n={n}:v=0:a=1,adelay={round(LEAD_IN_S * 1000)},"
                               f"apad=whole_dur={total_s(doc)},atrim=duration={total_s(doc)}[out]"])
-    ffmpeg([*inputs, "-filter_complex", graph, "-map", "[out]", "-c:a", "pcm_f32le", str(out)])
+    ffmpeg.run([*inputs, "-filter_complex", graph, "-map", "[out]", "-c:a", "pcm_f32le", str(out)])
 
 
 def mix(doc: dict[str, Any], voice: Path, score: Path | None, out: Path) -> dict[str, Any]:
     """Voice plus the cue-shaped, ducked score, normalised in two passes. Returns the measurements."""
     total = total_s(doc)
-    voice_gain = VOICE_LUFS - lufs(voice)
+    voice_gain = VOICE_LUFS - ffmpeg.loudness(voice)["I"]
     if score is not None:
         music_in = ["-i", str(score)]
-        music_gain = MUSIC_LUFS - lufs(score)
+        music_gain = MUSIC_LUFS - ffmpeg.loudness(score)["I"]
     else:  # no score yet: the radio drone stands in so the cut can still be checked
         music_in = ["-f", "lavfi", "-i", f"aevalsrc=exprs={DRONE}:s={SAMPLE_RATE}:d={total}"]
         music_gain = 0.0
@@ -212,23 +193,15 @@ def mix(doc: dict[str, Any], voice: Path, score: Path | None, out: Path) -> dict
         f"[vo][duck]amix=inputs=2:normalize=0,atrim=duration={total}[out]",
     ])
     pre = out.with_name("pre-" + out.name)
-    ffmpeg(["-i", str(voice), *music_in, "-filter_complex", graph, "-map", "[out]", "-c:a", "pcm_f32le", str(pre)])
+    ffmpeg.run(["-i", str(voice), *music_in, "-filter_complex", graph, "-map", "[out]", "-c:a", "pcm_f32le", str(pre)])
     loudnorm = f"loudnorm=I={TARGET['I']}:TP={LOUDNORM_TP}:LRA={TARGET['LRA']}"
-    err = ffmpeg(["-i", str(pre), "-af", f"{loudnorm}:print_format=json", "-f", "null", "-"])
+    err = ffmpeg.run(["-i", str(pre), "-af", f"{loudnorm}:print_format=json", "-f", "null", "-"])
     m = json.loads(err[err.rindex("{"):err.rindex("}") + 1])
     second = (f"{loudnorm}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
               f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,"
               f"aresample={SAMPLE_RATE}")
-    ffmpeg(["-i", str(pre), "-af", second, "-c:a", "pcm_s24le", str(out)])
+    ffmpeg.run(["-i", str(pre), "-af", second, "-c:a", "pcm_s24le", str(out)])
     return {"voice_gain_db": round(voice_gain, 2), "music_gain_db": round(music_gain, 2), "first_pass": m}
-
-
-def measure(path: Path) -> dict[str, float]:
-    err = ffmpeg(["-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"])
-    summary = err[err.rindex("Summary:"):]
-    get = lambda label: float(re.search(rf"{label}:\s+(-?[\d.]+)", summary).group(1))  # noqa: E731
-    shorts = [float(x) for x in re.findall(r"\bS:\s*(-?[\d.]+)", err[:err.rindex("Summary:")]) if float(x) > -70]
-    return {"I": get("I"), "LRA": get("LRA"), "true_peak": get("Peak"), "max_short_term": max(shorts)}
 
 
 # --- picture -------------------------------------------------------------------------------------
@@ -243,13 +216,12 @@ def render(doc: dict[str, Any], fmt_name: str, clips: list[Path], subs: Path, au
              f"scale={w}:{h}:flags=lanczos,setsar=1,"
              f"tpad=start_duration={LEAD_IN_S}:stop_duration={tail:.3f}:color=black,"
              f"fade=t=in:st={LEAD_IN_S}:d={FADE_S},fade=t=out:st={shots_end - FADE_S:.3f}:d={FADE_S},"
-             f"subtitles=filename={rel(subs)}:fontsdir={FONTS},format=yuv420p[v]")
+             f"subtitles=filename={config.rel(subs)}:fontsdir={FONTS},format=yuv420p[v]")
     inputs = [arg for clip in clips for arg in ("-i", str(clip))]
-    tmp = out.with_name("tmp-" + out.name)
-    ffmpeg([*inputs, "-i", str(audio), "-filter_complex", graph, "-map", "[v]", "-map", f"{n}:a",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", str(doc["meta"]["fps"]),
-            "-c:a", "aac", "-b:a", "192k", "-t", f"{total_s(doc)}", "-movflags", "+faststart", "-f", "mp4", str(tmp)])
-    tmp.replace(out)
+    ffmpeg.write([*inputs, "-i", str(audio), "-filter_complex", graph, "-map", "[v]", "-map", f"{n}:a",
+                  "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", str(doc["meta"]["fps"]),
+                  "-c:a", "aac", "-b:a", "192k", "-t", f"{total_s(doc)}", "-movflags", "+faststart", "-f", "mp4"],
+                 out)
 
 
 @dataclass
@@ -268,7 +240,7 @@ def plan(doc: dict[str, Any]) -> Plan:
     """Raises FileNotFoundError if narration is missing. Renders any missing Ken Burns clip (FFmpeg only)."""
     clips_and_sources = [shots.final_clip(doc, shot) for shot in doc["shots"]]
     wavs = [narration.wav_path(doc, shot) for shot in doc["shots"]]
-    missing = [rel(w) for w in wavs if not w.exists()]
+    missing = [config.rel(w) for w in wavs if not w.exists()]
     if missing:
         raise FileNotFoundError(f"narration missing ({', '.join(missing)}): run make narration")
     score = music.chosen(doc)
@@ -295,11 +267,11 @@ def main() -> int:
         return 1
     key, clips, score, texts, films = p.key, p.clips, p.score, p.texts, p.films
     print("shots: " + ", ".join(f"{s['id']} {src}" for s, src in zip(doc["shots"], p.sources)))
-    print(f"music: {rel(score) if score else 'PLACEHOLDER drone (no score yet: run make music)'}; "
+    print(f"music: {config.rel(score) if score else 'PLACEHOLDER drone (no score yet: run make music)'}; "
           f"film {total_s(doc):.1f} s")
     if all(p.exists() for p in films.values()):
         for name, path in films.items():
-            print(f"cache hit: {rel(path)}")
+            print(f"cache hit: {config.rel(path)}")
         return 0
 
     out_dir = films["16x9"].parent
@@ -315,12 +287,12 @@ def main() -> int:
             subs = output_path(STAGE, f"subtitles_{name}", key, "ass")
             subs.write_text(texts[name], encoding="utf-8")
             render(doc, name, clips, subs, audio, films[name])
-            print(f"wrote {rel(films[name])}")
-    print(f"subtitles: {rel(srt_path)}")
+            print(f"wrote {config.rel(films[name])}")
+    print(f"subtitles: {config.rel(srt_path)}")
     print(f"stems: voice {gains['voice_gain_db']:+.1f} dB, music {gains['music_gain_db']:+.1f} dB; "
           f"before loudnorm {gains['first_pass']['input_i']} LUFS")
     for name, path in films.items():  # what is delivered, after the AAC encode
-        loud = measure(path)
+        loud = ffmpeg.loudness(path, true_peak=True)
         ok = abs(loud["I"] - TARGET["I"]) <= 1.0 and loud["true_peak"] <= TARGET["TP"]
         print(f"loudness {name}: I {loud['I']} LUFS (target {TARGET['I']}), true peak {loud['true_peak']} dBTP "
               f"(max {TARGET['TP']}), LRA {loud['LRA']} LU, max short-term {loud['max_short_term']} LUFS "

@@ -5,13 +5,11 @@ only: no model calls, so nothing goes to runs.jsonl. Output: outputs/radio/radio
 """
 from __future__ import annotations
 
-import os
-import subprocess
 import sys
 from pathlib import Path
 
 from pipeline import narration
-from pipeline.common import config, storyboard
+from pipeline.common import config, ffmpeg, storyboard
 from pipeline.common.cache import cache_key, output_path
 
 STAGE = "radio"
@@ -44,8 +42,9 @@ def filtergraph(durations: list[float], total: float) -> str:
     ])
 
 
-def command(wavs: list[Path], graph: str, total: float, out: Path) -> list[str]:
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
+def command(wavs: list[Path], graph: str, total: float) -> list[str]:
+    """FFmpeg's arguments; ffmpeg.write() adds the output file."""
+    cmd: list[str] = []
     for wav in wavs:
         cmd += ["-i", str(wav)]
     cmd += [
@@ -55,7 +54,7 @@ def command(wavs: list[Path], graph: str, total: float, out: Path) -> list[str]:
         "-map", f"{len(wavs) + 1}:v", "-map", "[out]",
         "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-ac", "2",
-        "-t", f"{total}", "-movflags", "+faststart", "-f", "mp4", str(out),
+        "-t", f"{total}", "-movflags", "+faststart", "-f", "mp4",
     ]
     return cmd
 
@@ -78,18 +77,15 @@ def main() -> int:
     total = round(LEAD_IN_S + sum(durations) + doc["end_card"]["duration_s"], 2)
     graph = filtergraph(durations, total)
     out = output_path(STAGE, "radio", cache_key(STAGE, "ffmpeg", graph, None, {}, upstream=wavs), "mp4")
-    rel = out.relative_to(config.ROOT)
+    rel = config.rel(out)
     if out.exists():
         print(f"cache hit: {rel} ({total:.1f} s)")
         return 0
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_name(out.name + ".tmp")
-    result = subprocess.run(command(wavs, graph, total, tmp), capture_output=True, text=True)
-    if result.returncode != 0:
-        tmp.unlink(missing_ok=True)
-        print(f"ffmpeg failed ({result.returncode}):\n{result.stderr.strip()[-1500:]}")
+    try:
+        ffmpeg.write(command(wavs, graph, total), out)
+    except ffmpeg.FFmpegError as exc:
+        print(exc)
         return 1
-    os.replace(tmp, out)
     print(f"wrote {rel}: {total:.1f} s ({LEAD_IN_S:g} s lead-in + {len(wavs)} shots + "
           f"{doc['end_card']['duration_s']:g} s end card)")
     return 0

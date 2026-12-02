@@ -9,8 +9,6 @@ passes): the real score, not the placeholder drone; the .srt; for each of 16:9 a
 """
 from __future__ import annotations
 
-import json
-import subprocess
 import sys
 from dataclasses import dataclass
 from fractions import Fraction
@@ -18,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline import assemble, narration
-from pipeline.common import storyboard
+from pipeline.common import config, ffmpeg, storyboard
 from pipeline.common.cache import output_path
 
 # One video frame (1/24 s) plus one AAC frame (1024/48000 s) is about 0.06 s of container rounding.
@@ -35,13 +33,8 @@ class Check:
 
 
 def probe(path: Path) -> dict[str, Any]:
-    proc = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries",
-         "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels",
-         "-of", "json", str(path)],
-        capture_output=True, text=True, check=True)
-    info: dict[str, Any] = json.loads(proc.stdout)
-    return info
+    return ffmpeg.probe(path, "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,"
+                              "sample_rate,channels")
 
 
 def frame_rate(text: str) -> Fraction:
@@ -78,7 +71,7 @@ def stream_checks(film: str, info: dict[str, Any], *, size: tuple[int, int], fps
 
 
 def loudness_checks(film: str, loud: dict[str, float]) -> list[Check]:
-    """Integrated loudness and true peak of one film, from assemble.measure()."""
+    """Integrated loudness and true peak of one film, from ffmpeg.loudness(true_peak=True)."""
     target, peak = assemble.TARGET["I"], assemble.TARGET["TP"]
     return [
         Check(film, "loudness", abs(loud["I"] - target) <= LOUDNESS_TOLERANCE_LU,
@@ -94,17 +87,17 @@ def run() -> int:
     srt = output_path(assemble.STAGE, "subtitles", p.key, "srt")
     checks = [
         Check("both", "score", p.score is not None,
-              assemble.rel(p.score) if p.score else "placeholder drone: no score yet (run make music)"),
-        Check("both", "subtitles", srt.exists(), assemble.rel(srt) + ("" if srt.exists() else " missing")),
+              config.rel(p.score) if p.score else "placeholder drone: no score yet (run make music)"),
+        Check("both", "subtitles", srt.exists(), config.rel(srt) + ("" if srt.exists() else " missing")),
     ]
     for name, path in p.films.items():
         if not path.exists():
-            checks.append(Check(name, "file", False, f"{assemble.rel(path)} missing: run make assemble"))
+            checks.append(Check(name, "file", False, f"{config.rel(path)} missing: run make assemble"))
             continue
-        checks.append(Check(name, "file", True, assemble.rel(path)))
+        checks.append(Check(name, "file", True, config.rel(path)))
         size = assemble.FORMATS[name]["size"]
         checks += stream_checks(name, probe(path), size=size, fps=doc["meta"]["fps"], planned_s=planned)  # type: ignore[arg-type]
-        checks += loudness_checks(name, assemble.measure(path))
+        checks += loudness_checks(name, ffmpeg.loudness(path, true_peak=True))
     for c in checks:
         print(f"{'ok' if c.ok else 'FAIL':<5} {c.film:<5} {c.name:<10} {c.detail}")
     failed = [c for c in checks if not c.ok]
@@ -115,8 +108,7 @@ def run() -> int:
 def main() -> int:
     try:
         return run()
-    except (storyboard.InvalidStoryboard, FileNotFoundError, ValueError, RuntimeError,
-            subprocess.CalledProcessError) as exc:
+    except (storyboard.InvalidStoryboard, FileNotFoundError, ValueError, RuntimeError) as exc:
         print(f"FAIL {type(exc).__name__}: {exc}")
         return 1
 

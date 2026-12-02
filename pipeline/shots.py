@@ -12,17 +12,13 @@ from __future__ import annotations
 
 import argparse
 import base64
-import hashlib
-import json
 import subprocess
 import sys
-import tempfile
-import time
 from pathlib import Path
 from typing import Any
 
 from pipeline import keyframes
-from pipeline.common import config, kaggle, storyboard
+from pipeline.common import config, ffmpeg, kaggle, storyboard
 from pipeline.common.cache import cache_key, output_path
 from pipeline.common.log import log_call
 
@@ -41,10 +37,6 @@ def size(doc: dict[str, Any]) -> tuple[int, int]:
     return int(w), int(h)
 
 
-def rel(path: Path) -> str:
-    return str(path.relative_to(config.ROOT))
-
-
 def frames(doc: dict[str, Any], shot: dict[str, Any]) -> int:
     if shot["duration_s"] is None:
         raise ValueError(f"{shot['id']} has no duration_s: run make narration first")
@@ -57,16 +49,6 @@ def keyframe(doc: dict[str, Any], shot: dict[str, Any]) -> Path:
         raise FileNotFoundError(f"{shot['id']} has no keyframe for the current storyboard: run make keyframes")
     return path
 
-
-def ffmpeg(args: list[str], out: Path) -> None:
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_name("tmp-" + out.name)
-    proc = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args, str(tmp)],
-                          capture_output=True, text=True)
-    if proc.returncode != 0:
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"ffmpeg failed ({proc.returncode}): {proc.stderr.strip()[-800:]}")
-    tmp.replace(out)
 
 
 ENCODE = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-an"]
@@ -97,8 +79,8 @@ def ken_burns(doc: dict[str, Any], shot: dict[str, Any]) -> Path:
     vf = ken_burns_filter(doc, shot)
     out = output_path(STAGE, f"{shot['id']}_kb", cache_key(STAGE, "ffmpeg zoompan", vf, None, {}, upstream=[src]), "mp4")
     if not out.exists():
-        ffmpeg(["-i", str(src), "-vf", vf, "-frames:v", str(frames(doc, shot)), "-r", str(doc["meta"]["fps"]),
-                *ENCODE], out)
+        ffmpeg.write(["-i", str(src), "-vf", vf, "-frames:v", str(frames(doc, shot)), "-r", str(doc["meta"]["fps"]),
+                      *ENCODE], out)
     return out
 
 
@@ -116,17 +98,11 @@ def wan_raw(doc: dict[str, Any], shot: dict[str, Any]) -> Path:
     return output_path(STAGE, f"{shot['id']}_wan", key, "mp4")
 
 
-def seconds(path: Path) -> float:
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
-                          "default=nw=1:nk=1", str(path)], capture_output=True, text=True, check=True)
-    return float(out.stdout.strip())
-
-
 def wan_fitted(doc: dict[str, Any], shot: dict[str, Any], raw: Path) -> Path:
     """Wan's ~5 s clip slowed to the shot length, with blended in-between frames."""
     w, h = size(doc)
     fps, n = doc["meta"]["fps"], frames(doc, shot)
-    factor = (n / fps) / seconds(raw)
+    factor = (n / fps) / ffmpeg.duration(raw)
     # Wan's fallback size (960x512) is wider than the film (1280x704): cover the frame and crop
     # the sides, so the picture is not squeezed.
     vf = (f"setpts={factor:.5f}*PTS,framerate=fps={fps},"
@@ -135,7 +111,7 @@ def wan_fitted(doc: dict[str, Any], shot: dict[str, Any], raw: Path) -> Path:
     out = output_path(STAGE, f"{shot['id']}_wanfit", cache_key(STAGE, "ffmpeg retime", vf, None, {}, upstream=[raw]),
                       "mp4")
     if not out.exists():
-        ffmpeg(["-i", str(raw), "-vf", vf, "-frames:v", str(n), "-r", str(fps), *ENCODE], out)
+        ffmpeg.write(["-i", str(raw), "-vf", vf, "-frames:v", str(n), "-r", str(fps), *ENCODE], out)
     return out
 
 
@@ -165,7 +141,7 @@ def run_wan(doc: dict[str, Any], only: str | None, attach: bool = False) -> int:
     pending = [s for s in targets if not wan_raw(doc, s).exists()]
     for s in targets:
         if s not in pending:
-            print(f"{s['id']}  cache hit: {rel(wan_raw(doc, s))}")
+            print(f"{s['id']}  cache hit: {config.rel(wan_raw(doc, s))}")
     if not pending:
         return 0
     k = p["kaggle"]
@@ -176,31 +152,12 @@ def run_wan(doc: dict[str, Any], only: str | None, attach: bool = False) -> int:
         "shots": [{"id": s["id"], "prompt": wan_prompt(doc, s), "seed": s["seed"],
                    "image_b64": base64.b64encode(payload_jpeg(keyframe(doc, s))).decode()} for s in pending],
     }
-    # repr() of the JSON text is a valid Python string literal, so the images are base64-encoded once.
-    script_text = RUNNER.read_text(encoding="utf-8").replace(
-        "PAYLOAD = {}  # __PAYLOAD__", f"PAYLOAD = json.loads({json.dumps(payload)!r})")
-    job_dir = config.OUTPUTS / STAGE / "kaggle" / f"wan-{hashlib.sha256(script_text.encode()).hexdigest()[:8]}"
+    script_text = kaggle.job_script(RUNNER, payload)
+    job_dir = kaggle.job_dir(STAGE, "wan", script_text)
     print(f"Wan job for {', '.join(s['id'] for s in pending)} ({len(script_text) // 1024} KiB script); "
-          f"files in {rel(job_dir)}", flush=True)
-
-    job_error, wall_s = None, None
-    with tempfile.TemporaryDirectory() as tmp:
-        script = Path(tmp) / RUNNER.name
-        script.write_text(script_text, encoding="utf-8")
-        try:
-            if attach:  # the job was pushed by an earlier run: wait for it instead of pushing a copy
-                job = kaggle.finish(k["slug"], accelerator=k["accelerator"], started=time.monotonic(),
-                                    timeout_s=k["timeout_s"], output_dir=job_dir)
-            else:
-                job = kaggle.run_script(script, slug=k["slug"], accelerator=k["accelerator"],
-                                        timeout_s=k["timeout_s"], internet=True, output_dir=job_dir,
-                                        queue_timeout_s=k.get("queue_timeout_s"))
-            wall_s = job.wall_s
-        except kaggle.KaggleError as exc:
-            job_error = config.scrub(str(exc))
-            print(f"job failed: {job_error}"[:800])
-    result_file = job_dir / "result.json"
-    report = json.loads(result_file.read_text(encoding="utf-8")) if result_file.exists() else {}
+          f"files in {config.rel(job_dir)}", flush=True)
+    outcome = kaggle.run_job(script_text, filename=RUNNER.name, settings=k, output_dir=job_dir, attach=attach)
+    report, wall_s, job_error = outcome.report, outcome.wall_s, outcome.error
     if report.get("error"):
         print(f"job error: {report['error']}")
 
@@ -217,10 +174,10 @@ def run_wan(doc: dict[str, Any], only: str | None, attach: bool = False) -> int:
             gpu_s = entry["seconds"]
             # One GPU did the work; the second T4 in the session sat idle and is not counted.
             log_call(**common, attempt=entry.get("attempt", 1), status="ok", latency_s=gpu_s, gpu_s=gpu_s,
-                     cost_equiv_usd=config.gpu_cost([report.get("gpu", "Tesla T4")], gpu_s), output=rel(raw),
+                     cost_equiv_usd=config.gpu_cost([report.get("gpu", "Tesla T4")], gpu_s), output=config.rel(raw),
                      frame_num=entry.get("frame_num"), max_area=entry.get("max_area"),
                      peak_vram_gb=entry.get("peak_vram_gb"), job_wall_s=wall_s, setup=report.get("setup"))
-            print(f"{s['id']}  ok: {gpu_s:.0f} s on the GPU, peak {entry.get('peak_vram_gb')} GB -> {rel(raw)}")
+            print(f"{s['id']}  ok: {gpu_s:.0f} s on the GPU, peak {entry.get('peak_vram_gb')} GB -> {config.rel(raw)}")
         else:
             failed += 1
             errors = [a.get("error") for a in entry.get("attempts", []) if a.get("error")]
@@ -242,7 +199,7 @@ def run(only: str | None) -> int:
     for shot in shots:
         ken_burns(doc, shot)  # always made: it is every shot's fallback
         clip, source = final_clip(doc, shot)
-        print(f"{shot['id']}   {source:<10}  {frames(doc, shot) / doc['meta']['fps']:7.2f}  {rel(clip)}")
+        print(f"{shot['id']}   {source:<10}  {frames(doc, shot) / doc['meta']['fps']:7.2f}  {config.rel(clip)}")
     return 0
 
 
