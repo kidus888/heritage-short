@@ -87,7 +87,7 @@ def generate(doc: dict[str, Any], attach: bool) -> int:
                  error=config.scrub(str(error))[:500], job_wall_s=wall_s)
         print(f"FAILED: {error}"[:800])
         return 1
-    for src, dest in zip(made, paths):
+    for src, dest in zip(made, paths, strict=True):
         dest.parent.mkdir(parents=True, exist_ok=True)
         src.replace(dest)
     gpu_s = report.get("generate_s", 0.0) + report.get("load_s", 0.0)

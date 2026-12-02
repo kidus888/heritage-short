@@ -11,6 +11,7 @@ from typing import Any
 
 from google import genai
 from google.genai import types
+from google.genai.interactions import Interaction, Usage
 
 from pipeline.common import config
 from pipeline.common.retry import Result
@@ -31,9 +32,25 @@ def client() -> genai.Client:
     )
 
 
-def _check_status(interaction: Any) -> None:
-    if interaction.status != "completed":
-        raise ValueError(f"interaction ended with status {interaction.status!r}")
+def _completed(response: object) -> Interaction:
+    """The finished interaction. These calls never ask for a stream, so anything else is an error."""
+    if not isinstance(response, Interaction):
+        raise TypeError(f"expected a finished interaction, got {type(response).__name__}")
+    if response.status != "completed":
+        raise ValueError(f"interaction ended with status {response.status!r}")
+    return response
+
+
+def _tokens(usage: Usage | None) -> dict[str, int] | None:
+    """Token counts, or None when the response has no usage block (the SDK allows that).
+
+    A missing count must not fail a call that already succeeded and was paid for: the output is
+    kept and logged, with tokens and cost_equiv_usd null.
+    """
+    if usage is None:
+        return None
+    return {"input": usage.total_input_tokens or 0, "output": usage.total_output_tokens or 0,
+            "thought": usage.total_thought_tokens or 0, "total": usage.total_tokens or 0}
 
 
 def generate_text(
@@ -57,20 +74,13 @@ def generate_text(
         request["system_instruction"] = system_instruction
     if json_schema is not None:
         request["response_format"] = {"type": "text", "mime_type": "application/json", "schema": json_schema}
-    interaction = client.interactions.create(**request)
-    _check_status(interaction)
+    interaction = _completed(client.interactions.create(**request))
     text = (interaction.output_text or "").strip()
     if not text:
         raise ValueError("empty text response")
-    usage = interaction.usage
-    tokens = {
-        "input": usage.total_input_tokens or 0,
-        "output": usage.total_output_tokens or 0,
-        "thought": usage.total_thought_tokens or 0,
-        "total": usage.total_tokens,
-    }
+    tokens = _tokens(interaction.usage)
     # Thinking tokens are billed at the output rate.
-    cost = config.gemini_cost(model, tokens["input"], tokens["output"] + tokens["thought"])
+    cost = None if tokens is None else config.gemini_cost(model, tokens["input"], tokens["output"] + tokens["thought"])
     return Result(text, cost, extra={"tokens": tokens})
 
 
@@ -85,7 +95,7 @@ def generate_speech(
 ) -> Result[bytes]:
     """One TTS call returning WAV bytes. Style goes in a speech_metadata annotation:
     anything in the text itself is spoken."""
-    interaction = client.interactions.create(
+    interaction = _completed(client.interactions.create(
         model=model,
         input=[{
             "type": "user_input",
@@ -98,15 +108,14 @@ def generate_speech(
         response_format={"type": "audio", "mime_type": mime_type},
         generation_config={"speech_config": [{"voice": voice}]},
         store=False,
-    )
-    _check_status(interaction)
+    ))
     if interaction.output_audio is None or not interaction.output_audio.data:
         raise ValueError("no audio in response")
     audio = base64.b64decode(interaction.output_audio.data)
     with wave.open(io.BytesIO(audio)) as w:  # raises if it is not a WAV
         duration_s = w.getnframes() / w.getframerate()
         fmt = f"{w.getframerate()} Hz, {w.getnchannels()} ch, {8 * w.getsampwidth()}-bit"
-    usage = interaction.usage
-    tokens = {"input": usage.total_input_tokens or 0, "output": usage.total_output_tokens or 0}
-    cost = config.gemini_cost(model, tokens["input"], tokens["output"])
+    counts = _tokens(interaction.usage)
+    tokens = None if counts is None else {"input": counts["input"], "output": counts["output"]}
+    cost = None if tokens is None else config.gemini_cost(model, tokens["input"], tokens["output"])
     return Result(audio, cost, extra={"tokens": tokens, "audio_s": round(duration_s, 3), "format": fmt})

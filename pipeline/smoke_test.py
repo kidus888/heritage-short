@@ -9,7 +9,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from pipeline.common import cloudflare, config, gemini
 from pipeline.common.cache import cache_key, output_path, write_atomic

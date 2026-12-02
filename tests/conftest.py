@@ -11,10 +11,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from jsonschema import Draft202012Validator
 
 from pipeline.common import config, log, storyboard
 
-# The fields AGENTS.md requires on every runs.jsonl line.
+# The fields AGENTS.md requires on every runs.jsonl line, including those written before run_id and git_sha existed.
 REQUIRED_LOG_FIELDS = ("ts", "stage", "shot_id", "provider", "model", "params", "seed", "attempt",
                        "status", "latency_s", "gpu_s", "cost_equiv_usd")
 
@@ -32,10 +33,23 @@ def runs_log(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     return path
 
 
+LOG_SCHEMA_DOC: dict[str, Any] = json.loads((config.ROOT / "schema" / "runs.schema.json").read_text(encoding="utf-8"))
+LOG_SCHEMA = Draft202012Validator(LOG_SCHEMA_DOC)
+
+
+def log_errors(line: dict[str, Any]) -> list[str]:
+    """Why a runs.jsonl line breaks schema/runs.schema.json; empty if it does not."""
+    return [f"{'/'.join(map(str, e.absolute_path)) or 'line'}: {e.message}" for e in LOG_SCHEMA.iter_errors(line)]
+
+
 def read_log(path: Path) -> list[dict[str, Any]]:
+    """The lines a test wrote. Each must match the schema, so every test that logs also checks the format."""
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    for row in rows:
+        assert not log_errors(row), log_errors(row)
+    return rows
 
 
 @pytest.fixture(scope="session")

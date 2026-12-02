@@ -97,6 +97,14 @@ path = outputs/<stage>/<name>-<first 8 hex of key>.<ext>
   looks like a cache hit.
 - Old outputs are never overwritten: a new prompt gives a new hash and a new file, and reverting the
   edit finds the old file again.
+- **Code versions.** The key cannot see the code that turns the inputs into an output. Each output made
+  by local code has a version constant that goes into its key: `shots.KEN_BURNS_VERSION`,
+  `shots.RETIME_VERSION`, `keyframes.CONTACT_SHEET_VERSION`, `radio.CACHE_VERSION` and
+  `assemble.CACHE_VERSION` (the films). Version 0 adds nothing, so older keys are unchanged; bumping it
+  re-makes that output and nothing else. `tests/test_cache_versions.py` pins a fingerprint of the code
+  behind each one and fails when it changes, asking whether the output changes too. Model outputs have
+  no version: re-making them costs quota. `git_dirty` in `runs.jsonl` covers the other half: output made
+  from uncommitted code.
 
 **Upstream hashes chain the stages together.**
 - A keyframe's key includes the hashes of its reference images.
@@ -128,9 +136,16 @@ There is one line per real request, including failed attempts:
 - `ts`, `stage`, `shot_id`, `provider`, `model`, `params`, `seed`
 - `attempt` and `status`: `ok`, `retry` (another attempt follows) or `failed`
 - `latency_s`, `gpu_s`, `cost_equiv_usd`
+- `run_id`: one per command, so the attempts and fallbacks of one `make narration` group together
+- `git_sha` and `git_dirty`: the commit of the code, and whether `pipeline/` or `kaggle_jobs/` had
+  uncommitted changes. The cache key covers the storyboard and the input files but not the code, so
+  `git_dirty: true` marks an output that the committed code may not reproduce.
 
 Extras where they apply: the output path, the error, token counts, audio length, peak VRAM, Kaggle setup
-times.
+times. `schema/runs.schema.json` describes a line: the AGENTS.md fields are required; `run_id`, `git_sha`
+and `git_dirty` are optional because lines before 2 Dec 2026 lack them. It also rejects a `prompt` field and
+absolute output paths, which would show the home folder. The tests check every committed line, and every
+line the tests write, against it.
 
 Prompts are deliberately not logged, because they can carry family details. Every line passes through
 `scrub()`. Cache hits write nothing, so an edit to one shot adds exactly one line. COSTS.md is built from

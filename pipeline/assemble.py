@@ -16,8 +16,9 @@ import sys
 import tempfile
 import textwrap
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from pipeline import music, narration, shots
 from pipeline.common import config, ffmpeg, storyboard
@@ -35,7 +36,24 @@ TARGET = {"I": -14.0, "TP": -1.0, "LRA": 11.0}  # TP is the limit for the delive
 LOUDNORM_TP = -1.5
 VOICE_LUFS, MUSIC_LUFS = -16.0, -20.0  # stems before mixing; the cue envelope sets the bed below this
 LEVELS = {"none": 0.0, "enter": 0.5, "hold": 0.5, "build": 0.7, "peak": 0.85, "resolve": 0.5, "out": 0.3}
-FORMATS = {
+
+
+class Format(TypedDict):
+    """One delivery format. Part of the films' cache key, so a change here re-renders them."""
+    crop: str  # of the 1280x704 picture, before scaling to size
+    size: tuple[int, int]
+    font: int  # subtitle size
+    card: int  # end card text size
+    credit: int
+    margin_v: int
+    margin_lr: int
+    chars: int  # subtitle line length
+
+
+# Bump when the code that mixes or renders the films changes them: the key covers the settings and every
+# input file, but not voice_track(), mix() or render() (see cache_key and tests/test_cache_versions.py).
+CACHE_VERSION = 0
+FORMATS: dict[str, Format] = {
     "16x9": {"crop": "1252:704", "size": (1280, 720), "font": 34, "card": 44, "credit": 24,
              "margin_v": 40, "margin_lr": 80, "chars": 42},
     "9x16": {"crop": "396:704", "size": (720, 1280), "font": 40, "card": 42, "credit": 26,
@@ -76,7 +94,7 @@ def music_points(doc: dict[str, Any]) -> list[tuple[float, float]]:
 def envelope(points: list[tuple[float, float]]) -> str:
     """A piecewise-linear FFmpeg expression in t through the points."""
     expr = f"{points[-1][1]:.4f}"
-    for (t0, g0), (t1, g1) in reversed(list(zip(points, points[1:]))):
+    for (t0, g0), (t1, g1) in reversed(list(pairwise(points))):
         if t1 - t0 < 1e-3:
             continue
         expr = f"if(lt(t,{t1:.3f}),{g0:.4f}+({g1 - g0:.4f})*(t-{t0:.3f})/{t1 - t0:.3f},{expr})"
@@ -99,7 +117,7 @@ def cues(doc: dict[str, Any], chars: int) -> list[tuple[float, float, str]]:
         groups = [lines[i:i + 2] for i in range(0, len(lines), 2)]
         weights = [sum(len(line) for line in g) for g in groups]
         t = start
-        for i, (g, w) in enumerate(zip(groups, weights)):
+        for i, (g, w) in enumerate(zip(groups, weights, strict=True)):
             length = speech * w / sum(weights) + (0.3 if i == len(groups) - 1 else 0.0)
             out.append((t, t + length, "\n".join(g)))
             t += length
@@ -111,11 +129,14 @@ def ass_time(t: float) -> str:
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def ass(doc: dict[str, Any], fmt: dict[str, Any]) -> str:
+def ass(doc: dict[str, Any], fmt: Format) -> str:
     w, h = fmt["size"]
     style = ("Style: {name},{font},{size},&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,"
              "{outline},1,{align},{ml},{ml},{mv},1")
-    clean = lambda s: s.replace("{", "(").replace("}", ")").replace("\n", r"\N")  # noqa: E731
+
+    def clean(s: str) -> str:  # braces start ASS override tags; newlines become ASS line breaks
+        return s.replace("{", "(").replace("}", ")").replace("\n", r"\N")
+
     events = [f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Sub,,0,0,0,,{clean(text)}"
               for a, b, text in cues(doc, fmt["chars"])]
     shot, start, length = timeline(doc)[-1]
@@ -253,7 +274,7 @@ def plan(doc: dict[str, Any]) -> Plan:
                 "placeholder_music": score is None}
     upstream = [*clips, *wavs, *([score] if score else [])]
     key = cache_key(STAGE, "ffmpeg", json.dumps(settings, sort_keys=True, ensure_ascii=False), None, {},
-                    upstream=upstream)
+                    upstream=upstream, version=CACHE_VERSION)
     films = {name: output_path(STAGE, f"film_{name}", key, "mp4") for name in FORMATS}
     return Plan(key, clips, [src for _, src in clips_and_sources], wavs, score, texts, films)
 
@@ -266,11 +287,11 @@ def main() -> int:
         print(f"FAIL {type(exc).__name__}: {exc}")
         return 1
     key, clips, score, texts, films = p.key, p.clips, p.score, p.texts, p.films
-    print("shots: " + ", ".join(f"{s['id']} {src}" for s, src in zip(doc["shots"], p.sources)))
+    print("shots: " + ", ".join(f"{s['id']} {src}" for s, src in zip(doc["shots"], p.sources, strict=True)))
     print(f"music: {config.rel(score) if score else 'PLACEHOLDER drone (no score yet: run make music)'}; "
           f"film {total_s(doc):.1f} s")
     if all(p.exists() for p in films.values()):
-        for name, path in films.items():
+        for path in films.values():
             print(f"cache hit: {config.rel(path)}")
         return 0
 
@@ -283,7 +304,7 @@ def main() -> int:
         voice, audio = tmp_dir / "voice.wav", tmp_dir / "mix.wav"
         voice_track(doc, voice)
         gains = mix(doc, voice, score, audio)
-        for name, fmt in FORMATS.items():
+        for name in FORMATS:
             subs = output_path(STAGE, f"subtitles_{name}", key, "ass")
             subs.write_text(texts[name], encoding="utf-8")
             render(doc, name, clips, subs, audio, films[name])

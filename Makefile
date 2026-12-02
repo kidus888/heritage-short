@@ -3,7 +3,7 @@ PYTHON_VERSION := 3.11
 VENV := .venv
 PY := $(VENV)/bin/python
 
-.PHONY: help install install-dev lock test lint check doctor verify privacy hooks smoke smoke-gpu validate draft narration radio keyframes shots shots-wan music assemble costs film
+.PHONY: help install install-dev lock test lint typecheck check doctor verify privacy hooks smoke smoke-gpu validate draft narration radio keyframes shots shots-wan music assemble costs film
 
 # Stages share storyboard.json and outputs/, and `film` lists them without dependencies between
 # them, so `make -j` would run assemble alongside narration. Always run one target at a time.
@@ -15,7 +15,8 @@ help:
 	@echo "make lock       re-pin requirements.txt and requirements-dev.txt from the .in files"
 	@echo "make test       run the tests (offline: no keys, no model calls, nothing written)"
 	@echo "make lint       ruff check"
-	@echo "make check      validate, lint, privacy and test: what CI runs before the film"
+	@echo "make typecheck  mypy, strict, on pipeline/ and tests/"
+	@echo "make check      validate, lint, typecheck, privacy and test: what CI runs before the film"
 	@echo "make doctor     check FFmpeg (filters, encoders), the font and Python before anything slow runs"
 	@echo "make privacy    check every tracked file for .env values and the terms in .private-terms"
 	@echo "make hooks      turn on the pre-commit check (the same check, on what each commit adds)"
@@ -60,7 +61,10 @@ test: install-dev
 lint: install-dev
 	$(PY) -m ruff check .
 
-check: install-dev validate lint privacy test
+typecheck: install-dev
+	$(PY) -m mypy
+
+check: install-dev validate lint typecheck privacy test
 
 doctor: install
 	$(PY) -m pipeline.doctor

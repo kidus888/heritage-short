@@ -20,6 +20,7 @@ DRONE = "0.30*sin(2*PI*110*t)+0.20*sin(2*PI*164.81*t)+0.12*sin(2*PI*220*t)"
 MUSIC_GAIN = 0.1
 # Music ducks under the voice: the FFmpeg cookbook's "natural" preset, as planned for assemble.py.
 DUCK = "threshold=0.02:ratio=6:attack=300:release=1500"
+CACHE_VERSION = 0  # bump when command() changes the output (see cache_key); the filter graph is in the key
 
 
 def filtergraph(durations: list[float], total: float) -> str:
@@ -76,7 +77,8 @@ def main() -> int:
         durations.append(shot["duration_s"])
     total = round(LEAD_IN_S + sum(durations) + doc["end_card"]["duration_s"], 2)
     graph = filtergraph(durations, total)
-    out = output_path(STAGE, "radio", cache_key(STAGE, "ffmpeg", graph, None, {}, upstream=wavs), "mp4")
+    key = cache_key(STAGE, "ffmpeg", graph, None, {}, upstream=wavs, version=CACHE_VERSION)
+    out = output_path(STAGE, "radio", key, "mp4")
     rel = config.rel(out)
     if out.exists():
         print(f"cache hit: {rel} ({total:.1f} s)")

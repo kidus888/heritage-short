@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -10,9 +11,9 @@ from pipeline.common import cache, config
 BASE = {"stage": "narration", "model": "model-a", "prompt": "ሰላም", "seed": 7, "params": {"voice": "v", "rate": 1.0}}
 
 
-def key(upstream: list[Path] | None = None, **changes: object) -> str:
+def key(upstream: list[Path] | None = None, **changes: Any) -> str:
     kw = {**BASE, **changes}
-    return cache.cache_key(kw["stage"], kw["model"], kw["prompt"], kw["seed"], kw["params"],  # type: ignore[arg-type]
+    return cache.cache_key(kw["stage"], kw["model"], kw["prompt"], kw["seed"], kw["params"],
                            upstream=upstream or [])
 
 
@@ -30,7 +31,7 @@ def test_known_key_is_stable() -> None:
     ("seed", None),
     ("params", {"voice": "w", "rate": 1.0}),
 ])
-def test_each_input_changes_the_key(field: str, value: object) -> None:
+def test_each_input_changes_the_key(field: str, value: Any) -> None:
     assert key(**{field: value}) != key()
 
 
@@ -66,3 +67,12 @@ def test_write_atomic_leaves_no_temp_file(tmp_path: Path) -> None:
     cache.write_atomic(out, b"audio")
     assert out.read_bytes() == b"audio"
     assert [p.name for p in out.parent.iterdir()] == [out.name]
+
+
+def test_version_zero_leaves_every_existing_key_alone() -> None:
+    assert cache.cache_key("s", "m", "p", 1, {}, version=0) == cache.cache_key("s", "m", "p", 1, {})
+
+
+def test_a_version_bump_changes_the_key() -> None:
+    keys = {cache.cache_key("s", "m", "p", 1, {}, version=v) for v in (0, 1, 2)}
+    assert len(keys) == 3

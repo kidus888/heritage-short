@@ -92,7 +92,7 @@ def run_script(script: Path, *, slug: str, accelerator: str, timeout_s: int, int
     cancel it, so it may still run later on Kaggle.
     """
     kernel_id = f"{config.secret('KAGGLE_USERNAME')}/{slug}"
-    meta = {
+    meta: dict[str, Any] = {
         "id": kernel_id,
         "title": slug,
         "code_file": script.name,

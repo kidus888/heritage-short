@@ -22,14 +22,16 @@ def test_a_clean_file_passes() -> None:
 
 
 def test_an_env_value_is_found_and_named_not_shown() -> None:
-    found = pc.problems("runs.jsonl", f'{{"error": "bad key {FAKE_KEY}"}}'.encode(), needles({"GEMINI_API_KEY": FAKE_KEY}))
+    line = f'{{"error": "bad key {FAKE_KEY}"}}'.encode()
+    found = pc.problems("runs.jsonl", line, needles({"GEMINI_API_KEY": FAKE_KEY}))
     assert found == ["contains the value of GEMINI_API_KEY from .env"]
     assert FAKE_KEY not in found[0]
 
 
 def test_terms_ignore_case_and_work_in_amharic() -> None:
     n = needles(terms={3: "Almaz Test", 4: "አልማዝ"})
-    assert pc.problems("story/notes.md", b"by ALMAZ test", n) == ["contains the private term on line 3 of .private-terms"]
+    assert pc.problems("story/notes.md", b"by ALMAZ test", n) == [
+        "contains the private term on line 3 of .private-terms"]
     assert pc.problems("story/notes.md", "ስለ አልማዝ".encode(), n) == [
         "contains the private term on line 4 of .private-terms"]
 

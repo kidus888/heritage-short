@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "runs.schema.json",
+  "title": "Heritage Short runs.jsonl line",
+  "description": "One real model call, written by pipeline/common/log.py. Cache hits write nothing. The first 12 fields are the ones AGENTS.md requires; run_id, git_sha and git_dirty were added on 2026-12-02, so older lines lack them. Stages add extras (tokens, peak VRAM, Kaggle timings), which are allowed.",
+  "type": "object",
+  "required": ["ts", "stage", "shot_id", "provider", "model", "params", "seed", "attempt", "status",
+               "latency_s", "gpu_s", "cost_equiv_usd"],
+  "not": {
+    "description": "Prompts are never logged: they can carry family details (AGENTS.md rule 5).",
+    "required": ["prompt"]
+  },
+  "properties": {
+    "ts": {
+      "description": "When the call ended, UTC, to the second.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+00:00$"
+    },
+    "stage": {"enum": ["smoke", "script", "narration", "keyframes", "shots", "music"]},
+    "shot_id": {"description": "A shot id, or what the call made (ref_grandmother, score, tts).", "type": "string", "minLength": 1},
+    "provider": {"type": "string", "minLength": 1},
+    "model": {"description": "The model actually called, so a fallback shows here.", "type": "string", "minLength": 1},
+    "params": {"description": "The model parameters from storyboard.json or smoke.json.", "type": "object"},
+    "seed": {"type": ["integer", "null"]},
+    "attempt": {"type": "integer", "minimum": 1, "maximum": 3},
+    "status": {"enum": ["ok", "retry", "failed"]},
+    "latency_s": {"type": "number", "minimum": 0},
+    "gpu_s": {"description": "GPU seconds (Kaggle jobs); null for API calls.", "type": ["number", "null"], "minimum": 0},
+    "cost_equiv_usd": {"description": "List price of the call; null when unknown or failed.", "type": ["number", "null"], "minimum": 0},
+    "run_id": {"description": "One per command: UTC start time and a random suffix.", "type": "string", "pattern": "^\\d{8}T\\d{6}Z-[0-9a-f]{6}$"},
+    "git_sha": {"description": "HEAD when the call was made; null outside a git checkout.", "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+    "git_dirty": {"description": "Whether pipeline/ or kaggle_jobs/ had uncommitted changes, which the cache key does not cover.", "type": ["boolean", "null"]},
+    "output": {"$ref": "#/$defs/repo_path"},
+    "outputs": {"type": "array", "items": {"$ref": "#/$defs/repo_path"}},
+    "references": {"type": "array", "items": {"$ref": "#/$defs/repo_path"}},
+    "error": {"description": "Scrubbed of secrets and cut to 500 characters.", "type": "string", "maxLength": 500},
+    "http_status": {"type": ["integer", "null"]}
+  },
+  "$defs": {
+    "repo_path": {
+      "description": "Relative to the repo root, so no home folder (and no username) is logged.",
+      "type": "string",
+      "pattern": "^[^/~]"
+    }
+  }
+}

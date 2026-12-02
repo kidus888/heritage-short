@@ -54,7 +54,8 @@ Each stage also runs alone, e.g. `python -m pipeline.narration --shot s03`.
 
 ## Tests and CI
 
-`make check` runs `make validate`, ruff, `make privacy` and the tests (`tests/`). The tests run offline with no keys,
+`make check` runs `make validate`, ruff, mypy (strict; settings in `pyproject.toml`), `make privacy` and
+the tests (`tests/`). The tests run offline with no keys,
 never touch `runs.jsonl`, and include the promise above: on the committed `outputs/`, every model stage
 is a cache hit. On every push, GitHub Actions (`.github/workflows/ci.yml`) runs `make check`, then
 `make film` on a fresh runner with no `.env` and fails if `runs.jsonl` changed.
@@ -73,11 +74,13 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md); measured costs and fre
 - **Contract.** Prompts, seeds, model ids and parameters (including code and weight revisions for the
   Kaggle jobs) live in `storyboard.json`, never in the scripts.
 - **Cache.** Output path `outputs/<stage>/<name>-<hash8>.<ext>`, where the hash covers stage, model,
-  prompt, seed, parameters and the hashes of upstream files. If the file exists, the call is skipped.
+  prompt, seed, parameters and the hashes of upstream files, plus a code version for outputs that local
+  FFmpeg code makes (bumped when that code changes them). If the file exists, the call is skipped.
   Gemini TTS and FLUX are not bit-for-bit reproducible even with a seed, so the cache is what makes reruns identical.
 - **Log.** Every real model call appends one line to `runs.jsonl`: time, stage, shot, provider, model,
   params, seed, attempt, status, latency, GPU seconds and a cost equivalent (list prices; Kaggle GPU time
-  priced at Google Cloud on-demand rates). Cache hits write nothing.
+  priced at Google Cloud on-demand rates), plus the command's `run_id` and the code's `git_sha` (and whether
+  it had uncommitted changes). `schema/runs.schema.json` describes a line. Cache hits write nothing.
 - **Retries.** Up to 3 attempts with exponential backoff on 429, 5xx and timeouts, then the stage's
   fallback (a second Gemini model; Ken Burns for a failed Wan shot). Kaggle jobs are not pushed twice,
   to avoid spending GPU quota twice; checking a job's status and downloading its outputs cost nothing,
@@ -89,7 +92,7 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md); measured costs and fre
 
 ```
 storyboard.json            the contract (validated by make validate)
-schema/                    JSON Schema for it
+schema/                    JSON Schemas for it and for a runs.jsonl line
 story/                     story notes and the draft settings (script.json)
 pipeline/                  one script per stage; shared helpers in pipeline/common/
 tests/                     offline tests (make test); CI in .github/workflows/ci.yml
