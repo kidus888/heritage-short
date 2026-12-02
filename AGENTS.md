@@ -20,7 +20,8 @@ not just the film. A stranger must be able to clone the repo and run `make film`
 | `music.py` | score candidates from the music cues | ACE-Step 1.5 on Kaggle/Colab |
 | `assemble.py` | cut, duck music under voice, burn subtitles, loudnorm -14 LUFS, end card, 16:9 + 9:16 | FFmpeg (local) |
 
-`make film` order: validate -> narration -> keyframes -> shots -> music -> assemble.
+`make film` order: doctor -> validate -> narration -> keyframes -> shots -> music -> assemble -> verify.
+`doctor` checks FFmpeg, the font and Python first; `verify` checks the films against the brief last.
 Each stage also runs alone: `python -m pipeline.<stage> [--shot s03]`.
 
 ## Rules every stage follows
