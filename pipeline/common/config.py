@@ -27,6 +27,11 @@ def secret(name: str) -> str:
     return _SECRETS[name]
 
 
+def has_secret(name: str) -> bool:
+    """Whether .env sets this key. For make doctor, which reports names only."""
+    return name in _SECRETS
+
+
 def scrub(text: str) -> str:
     """Replace any loaded secret value in text, for log lines and printed errors."""
     for value in _SECRETS.values():

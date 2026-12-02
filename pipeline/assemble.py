@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -251,18 +252,26 @@ def render(doc: dict[str, Any], fmt_name: str, clips: list[Path], subs: Path, au
     tmp.replace(out)
 
 
-def main() -> int:
-    try:
-        doc = storyboard.load()
-        clips_and_sources = [shots.final_clip(doc, shot) for shot in doc["shots"]]
-        wavs = [narration.wav_path(doc, shot) for shot in doc["shots"]]
-        missing = [rel(w) for w in wavs if not w.exists()]
-        if missing:
-            raise FileNotFoundError(f"narration missing ({', '.join(missing)}): run make narration")
-        score = music.chosen(doc)
-    except (storyboard.InvalidStoryboard, FileNotFoundError, ValueError, RuntimeError) as exc:
-        print(f"FAIL {type(exc).__name__}: {exc}")
-        return 1
+@dataclass
+class Plan:
+    """Everything the films are made from, and where they go. verify.py finds the films the same way."""
+    key: str
+    clips: list[Path]
+    sources: list[str]  # "wan" or "ken burns", per shot
+    wavs: list[Path]
+    score: Path | None  # None: no score yet, the radio drone stands in
+    texts: dict[str, str]  # ASS subtitles per format
+    films: dict[str, Path]  # per format
+
+
+def plan(doc: dict[str, Any]) -> Plan:
+    """Raises FileNotFoundError if narration is missing. Renders any missing Ken Burns clip (FFmpeg only)."""
+    clips_and_sources = [shots.final_clip(doc, shot) for shot in doc["shots"]]
+    wavs = [narration.wav_path(doc, shot) for shot in doc["shots"]]
+    missing = [rel(w) for w in wavs if not w.exists()]
+    if missing:
+        raise FileNotFoundError(f"narration missing ({', '.join(missing)}): run make narration")
+    score = music.chosen(doc)
     clips = [c for c, _ in clips_and_sources]
     texts = {name: ass(doc, fmt) for name, fmt in FORMATS.items()}
     settings = {"lead_in": LEAD_IN_S, "fade": FADE_S, "credits_s": CREDITS_S, "target": TARGET,
@@ -274,7 +283,18 @@ def main() -> int:
     key = cache_key(STAGE, "ffmpeg", json.dumps(settings, sort_keys=True, ensure_ascii=False), None, {},
                     upstream=upstream)
     films = {name: output_path(STAGE, f"film_{name}", key, "mp4") for name in FORMATS}
-    print("shots: " + ", ".join(f"{s['id']} {src}" for s, (_, src) in zip(doc["shots"], clips_and_sources)))
+    return Plan(key, clips, [src for _, src in clips_and_sources], wavs, score, texts, films)
+
+
+def main() -> int:
+    try:
+        doc = storyboard.load()
+        p = plan(doc)
+    except (storyboard.InvalidStoryboard, FileNotFoundError, ValueError, RuntimeError) as exc:
+        print(f"FAIL {type(exc).__name__}: {exc}")
+        return 1
+    key, clips, score, texts, films = p.key, p.clips, p.score, p.texts, p.films
+    print("shots: " + ", ".join(f"{s['id']} {src}" for s, src in zip(doc["shots"], p.sources)))
     print(f"music: {rel(score) if score else 'PLACEHOLDER drone (no score yet: run make music)'}; "
           f"film {total_s(doc):.1f} s")
     if all(p.exists() for p in films.values()):

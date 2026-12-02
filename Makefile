@@ -3,7 +3,7 @@ PYTHON_VERSION := 3.11
 VENV := .venv
 PY := $(VENV)/bin/python
 
-.PHONY: help install install-dev lock test lint check smoke smoke-gpu validate draft narration radio keyframes shots shots-wan music assemble costs film
+.PHONY: help install install-dev lock test lint check doctor verify smoke smoke-gpu validate draft narration radio keyframes shots shots-wan music assemble costs film
 
 # Stages share storyboard.json and outputs/, and `film` lists them without dependencies between
 # them, so `make -j` would run assemble alongside narration. Always run one target at a time.
@@ -16,6 +16,7 @@ help:
 	@echo "make test       run the tests (offline: no keys, no model calls, nothing written)"
 	@echo "make lint       ruff check"
 	@echo "make check      validate, lint and test: what CI runs before the film"
+	@echo "make doctor     check FFmpeg (filters, encoders), the font and Python before anything slow runs"
 	@echo "make smoke      one logged call each to Gemini text, Gemini TTS and Cloudflare FLUX"
 	@echo "make smoke-gpu  one tiny Kaggle GPU job: which GPU, bf16, disk, Hugging Face access"
 	@echo "make draft      story/notes.md -> storyboard.json (never overwrites an existing one)"
@@ -27,8 +28,9 @@ help:
 	@echo "make shots-wan  run Wan 2.2 on Kaggle for the shots in models.shots.params.wan_shots"
 	@echo "make music      ACE-Step 1.5 score candidates on Kaggle (pick one: models.music.params.chosen)"
 	@echo "make assemble   cut, mix, subtitles, -14 LUFS, end card; 16:9 and 9:16 in outputs/assemble/"
+	@echo "make verify    check the films against the brief: length, size, codecs, -14 LUFS, true peak"
 	@echo "make costs      rebuild the tables in COSTS.md from runs.jsonl (no model calls)"
-	@echo "make film       validate -> narration -> keyframes -> shots -> music -> assemble"
+	@echo "make film       doctor -> validate -> narration -> keyframes -> shots -> music -> assemble -> verify"
 
 $(PY):
 	uv venv --python $(PYTHON_VERSION) $(VENV)
@@ -57,6 +59,9 @@ lint: install-dev
 	$(PY) -m ruff check .
 
 check: install-dev validate lint test
+
+doctor: install
+	$(PY) -m pipeline.doctor
 
 smoke: install
 	$(PY) -m pipeline.smoke_test
@@ -91,8 +96,11 @@ music: install
 assemble: install
 	$(PY) -m pipeline.assemble
 
+verify: install
+	$(PY) -m pipeline.verify
+
 costs: install
 	$(PY) -m pipeline.costs
 
 # The whole pipeline. Every stage is cached, so a rerun after one edit redoes only what changed.
-film: validate narration keyframes shots music assemble
+film: doctor validate narration keyframes shots music assemble verify
