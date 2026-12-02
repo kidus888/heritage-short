@@ -142,8 +142,10 @@ this file.
 - When retries run out, `call_with_fallback()` tries the next model listed in the storyboard. This was
   needed: on 25 Nov Gemini 3.8 Flash returned 503 to every request and 3.6 Flash answered.
 - For video, the fallback is Ken Burns.
-- Kaggle jobs are not retried automatically, so a failure can't spend GPU quota twice. A job that is
-  still queued or running can be picked up again with `--attach`.
+- Kaggle jobs are not pushed again automatically, so a failure can't spend GPU quota twice. A push that
+  times out is never treated as refused, because the job may have started. While a job runs, up to 10
+  failed status checks in a row are tolerated (about 5 minutes); a failed output download is tried
+  3 times. A job that is still queued or running can be picked up again with `--attach`.
 
 ## Kaggle jobs
 

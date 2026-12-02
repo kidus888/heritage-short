@@ -74,8 +74,9 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md); measured costs and fre
   params, seed, attempt, status, latency, GPU seconds and a cost equivalent (list prices; Kaggle GPU time
   priced at Google Cloud on-demand rates). Cache hits write nothing.
 - **Retries.** Up to 3 attempts with exponential backoff on 429, 5xx and timeouts, then the stage's
-  fallback (a second Gemini model; Ken Burns for a failed Wan shot). Kaggle jobs are not retried, to
-  avoid spending GPU quota twice.
+  fallback (a second Gemini model; Ken Burns for a failed Wan shot). Kaggle jobs are not pushed twice,
+  to avoid spending GPU quota twice; checking a job's status and downloading its outputs cost nothing,
+  so those are retried.
 - **Kaggle jobs.** `kaggle_jobs/*.py` run on Kaggle; the pipeline embeds the settings, pushes the job as
   a private kernel, waits, and downloads the results into `outputs/<stage>/kaggle/`.
 

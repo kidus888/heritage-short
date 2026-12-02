@@ -2,6 +2,10 @@
 
 Uses the pinned Kaggle CLI (docs: https://github.com/Kaggle/kaggle-api/blob/main/docs/kernels.md).
 KAGGLE_API_TOKEN and KAGGLE_USERNAME come from .env and go only into the CLI's environment.
+
+Pushing a job is never retried: a second push could spend GPU quota twice. Checking a job's status
+and downloading its outputs cost nothing, so a failed check or download is tried again: one network
+blip must not abandon a job that keeps running on Kaggle.
 """
 from __future__ import annotations
 
@@ -22,10 +26,20 @@ CLI = Path(sys.executable).with_name("kaggle")
 POLL_S = 30
 FINISHED = {"complete"}
 FAILED = {"error", "cancelacknowledged", "cancelrequested"}
+# Status checks that may fail in a row (about 5 minutes at POLL_S) before the wait is given up.
+MAX_POLL_ERRORS = 10
+DOWNLOAD_ATTEMPTS = 3
+# Errors that another try cannot fix: bad credentials, or no such job.
+PERMANENT = re.compile(r"\b(401|403|404)\b")
+ATTACH_HINT = "the job may still be running on Kaggle: rerun the stage with --attach"
 
 
 class KaggleError(RuntimeError):
-    """The CLI or the job failed. Not retried: a rerun could spend GPU quota twice."""
+    """The CLI or the job failed."""
+
+
+class KaggleTimeout(KaggleError):
+    """A CLI command took too long. After a push, the job may have started anyway."""
 
 
 class AcceleratorRefused(KaggleError):
@@ -45,7 +59,10 @@ def cli(*args: str, timeout: float = 300) -> str:
     env = {**os.environ,
            "KAGGLE_API_TOKEN": config.secret("KAGGLE_API_TOKEN"),
            "KAGGLE_USERNAME": config.secret("KAGGLE_USERNAME")}
-    proc = subprocess.run([str(CLI), *args], env=env, capture_output=True, text=True, timeout=timeout)
+    try:
+        proc = subprocess.run([str(CLI), *args], env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        raise KaggleTimeout(f"kaggle {' '.join(args[:2])} gave no answer in {timeout:g} s") from exc
     out = config.scrub((proc.stdout + proc.stderr).strip())
     if proc.returncode != 0:
         raise KaggleError(f"kaggle {' '.join(args[:2])} failed ({proc.returncode}): {out[-600:]}")
@@ -89,6 +106,9 @@ def run_script(script: Path, *, slug: str, accelerator: str, timeout_s: int, int
         (Path(tmp) / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         try:
             pushed = cli("kernels", "push", "-p", tmp, "--accelerator", accelerator, "-t", str(timeout_s))
+        except KaggleTimeout:
+            # The push may have gone through. Never call it refused: a fallback would start a second job.
+            raise
         except KaggleError as exc:
             raise AcceleratorRefused(str(exc)) from exc
     if re.search(r"\berror\b|not (allowed|available|permitted)|invalid", pushed, re.IGNORECASE):
@@ -105,9 +125,21 @@ def finish(slug: str, *, accelerator: str, started: float, timeout_s: int, outpu
     Also used on its own to re-attach to a job pushed by an earlier, interrupted run.
     """
     kernel_id = f"{config.secret('KAGGLE_USERNAME')}/{slug}"
-    last = ""
+    last, errors = "", 0
     while True:
-        state = status(kernel_id)
+        try:
+            state = status(kernel_id)
+            errors = 0
+        except KaggleError as exc:
+            errors += 1
+            if PERMANENT.search(str(exc)):
+                raise
+            if errors >= MAX_POLL_ERRORS:
+                raise KaggleError(f"{slug}: {errors} status checks in a row failed, the last with: {exc}; "
+                                  f"{ATTACH_HINT}") from exc
+            print(f"   status check failed ({errors}/{MAX_POLL_ERRORS}), trying again: {str(exc)[-200:]}",
+                  file=sys.stderr, flush=True)
+            state = last  # unknown this time round; keep waiting on what we knew
         if state != last:
             print(f"   {time.monotonic() - started:5.0f} s  {state}", file=sys.stderr, flush=True)
             last = state
@@ -117,12 +149,27 @@ def finish(slug: str, *, accelerator: str, started: float, timeout_s: int, outpu
             raise AcceleratorRefused(f"{slug} still queued for {accelerator} after {queue_timeout_s} s "
                                      "(it may still run later on Kaggle)")
         if time.monotonic() - started > timeout_s + 600:  # allow for queueing and setup
-            raise KaggleError(f"{slug} still {state} after {timeout_s + 600} s")
+            raise KaggleError(f"{slug} still {state or 'unknown'} after {timeout_s + 600} s; {ATTACH_HINT}")
         time.sleep(POLL_S)
     wall_s = time.monotonic() - started
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    cli("kernels", "output", kernel_id, "-p", str(output_dir), "-o", timeout=900)
+    download(kernel_id, output_dir)
     if state in FAILED:
         raise KaggleError(f"{slug} ended with status {state}; log in {output_dir}")
     return Job(kernel_id, accelerator, state, wall_s, output_dir)
+
+
+def download(kernel_id: str, output_dir: Path) -> None:
+    """Fetch a finished job's output files. They stay on Kaggle, so a failed download is tried again."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            cli("kernels", "output", kernel_id, "-p", str(output_dir), "-o", timeout=900)
+            return
+        except KaggleError as exc:
+            if attempt == DOWNLOAD_ATTEMPTS or PERMANENT.search(str(exc)):
+                raise KaggleError(f"outputs not downloaded after {attempt} attempt(s): {exc}; they stay on "
+                                  "Kaggle: rerun the stage with --attach") from exc
+            print(f"   download failed ({attempt}/{DOWNLOAD_ATTEMPTS}), trying again: {str(exc)[-200:]}",
+                  file=sys.stderr, flush=True)
+            time.sleep(POLL_S * attempt)
