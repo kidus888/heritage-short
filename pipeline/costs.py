@@ -153,9 +153,8 @@ def sessions() -> list[str]:
             attempts = [a for e in r["shots"].values() for a in e.get("attempts", [])]
             generating = sum(a.get("seconds", 0) for a in attempts)
             wasted = sum(a.get("seconds", 0) for a in attempts if a.get("error"))
-            outcome = ", ".join(f"{k} {e['status']}" for k, e in r["shots"].items())
         else:
-            generating, wasted, outcome = r.get("generate_s", 0), 0.0, r.get("status", "")
+            generating, wasted = r.get("generate_s", 0), 0.0
         gpus = 2 if str(r.get("vae_device", "")).startswith("cuda:1") else 1
         equiv = config.gpu_cost([r.get("gpu", "")] * gpus, r["elapsed_s"]) or 0.0
         total_s, total_usd = total_s + r["elapsed_s"], total_usd + equiv
