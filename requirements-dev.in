@@ -1,0 +1,4 @@
+# Test and lint tools, on top of requirements.txt. `make lock` compiles these into requirements-dev.txt,
+# constrained by requirements.txt so they never change a pipeline dependency.
+pytest==9.2.0
+ruff==0.17.6
