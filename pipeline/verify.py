@@ -57,8 +57,9 @@ def stream_checks(film: str, info: dict[str, Any], *, size: tuple[int, int], fps
     if video is None:
         checks.append(Check(film, "video", False, "no video stream"))
     else:
-        got = (video.get("codec_name"), video.get("width"), video.get("height"), frame_rate(video.get("r_frame_rate", "")))
-        checks.append(Check(film, "video", got == ("h264", size[0], size[1], fps),
+        got = (video.get("codec_name"), video.get("width"), video.get("height"),
+               frame_rate(video.get("r_frame_rate", "")))
+        checks.append(Check(film, "video", got == ("h264", size[0], size[1], Fraction(fps)),
                             f"{got[0]} {got[1]}x{got[2]} at {float(got[3]):g} fps "
                             f"(want h264 {size[0]}x{size[1]} at {fps} fps)"))
     if audio is None:
@@ -96,7 +97,7 @@ def run() -> int:
             continue
         checks.append(Check(name, "file", True, config.rel(path)))
         size = assemble.FORMATS[name]["size"]
-        checks += stream_checks(name, probe(path), size=size, fps=doc["meta"]["fps"], planned_s=planned)  # type: ignore[arg-type]
+        checks += stream_checks(name, probe(path), size=size, fps=doc["meta"]["fps"], planned_s=planned)
         checks += loudness_checks(name, ffmpeg.loudness(path, true_peak=True))
     for c in checks:
         print(f"{'ok' if c.ok else 'FAIL':<5} {c.film:<5} {c.name:<10} {c.detail}")

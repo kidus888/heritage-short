@@ -13,9 +13,10 @@ import argparse
 import sys
 import time
 import wave
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from google import genai
 
@@ -73,7 +74,7 @@ def synthesize(client: genai.Client, doc: dict[str, Any], shot: dict[str, Any], 
 
 def reject(out: Path) -> Path:
     """Move a take aside so --retake never loses it."""
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     dest = out.parent / "rejected" / f"{out.stem}-{stamp}{out.suffix}"
     dest.parent.mkdir(parents=True, exist_ok=True)
     out.rename(dest)

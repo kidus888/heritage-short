@@ -6,10 +6,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from conftest import log_errors, read_log
 
 from pipeline.common import log
-
-from conftest import log_errors, read_log
 
 CALL: dict[str, Any] = dict(stage="narration", shot_id="s01", provider="google", model="m", params={}, seed=None,
                             attempt=1, status="ok", latency_s=1.0)

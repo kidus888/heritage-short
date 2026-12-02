@@ -9,7 +9,8 @@ import json
 import statistics
 import sys
 from collections import defaultdict
-from typing import Any, Callable, Iterable
+from collections.abc import Callable, Iterable
+from typing import Any
 
 from pipeline import keyframes, music, narration, shots
 from pipeline.common import config, storyboard

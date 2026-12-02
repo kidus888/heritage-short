@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from typing import Any
 
 import pytest
@@ -38,7 +39,7 @@ def test_ass_time(seconds: float, stamp: str) -> None:
 def test_timeline_is_contiguous_and_frame_exact(doc: Doc) -> None:
     tl = assemble.timeline(doc)
     assert tl[0][1] == LEAD_IN_S
-    for (shot, start, length), (_, nxt, _) in zip(tl, tl[1:]):
+    for (shot, start, length), (_, nxt, _) in pairwise(tl):
         assert nxt == pytest.approx(start + length)
         assert length == shots.frames(doc, shot) / doc["meta"]["fps"]
 
@@ -62,13 +63,13 @@ def test_music_starts_and_ends_silent(doc: Doc) -> None:
 @pytest.mark.parametrize("fmt", list(assemble.FORMATS))
 def test_cues_fit_and_never_overlap(doc: Doc, fmt: str) -> None:
     chars = assemble.FORMATS[fmt]["chars"]
-    cues = assemble.cues(doc, chars)  # type: ignore[arg-type]
+    cues = assemble.cues(doc, chars)
     shot, start, length = assemble.timeline(doc)[-1]
     for a, b, text in cues:
         assert a < b
         lines = text.split("\n")
         assert len(lines) <= 2 and all(len(line) <= chars for line in lines), text
-    for (_, end, _), (nxt, _, _) in zip(cues, cues[1:]):
+    for (_, end, _), (nxt, _, _) in pairwise(cues):
         assert end <= nxt + 1e-9
     assert cues[0][0] >= LEAD_IN_S
     assert cues[-1][1] <= start + length  # the last line is off screen before the end card
@@ -89,5 +90,5 @@ def test_ass_has_every_cue_plus_the_end_card(doc: Doc) -> None:
     text = assemble.ass(doc, fmt)
     dialogues = [line for line in text.splitlines() if line.startswith("Dialogue:")]
     extra = 2 if doc["end_card"].get("credits") else 1
-    assert len(dialogues) == len(assemble.cues(doc, fmt["chars"])) + extra  # type: ignore[arg-type]
-    assert f"PlayResX: {fmt['size'][0]}" in text  # type: ignore[index]
+    assert len(dialogues) == len(assemble.cues(doc, fmt["chars"])) + extra
+    assert f"PlayResX: {fmt['size'][0]}" in text

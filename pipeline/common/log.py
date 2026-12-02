@@ -11,7 +11,7 @@ import functools
 import json
 import secrets
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +19,7 @@ from pipeline.common.config import ROOT, RUNS_LOG, scrub
 
 # The code that decides what a stage makes. Edits here are invisible to the cache key, so they are flagged.
 CODE_PATHS = ("pipeline", "kaggle_jobs")
-RUN_ID = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}"
+RUN_ID = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}"
 
 
 @functools.cache
@@ -56,7 +56,7 @@ def log_call(
     Prompts are deliberately not logged: they can carry family details.
     """
     record = {
-        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ts": datetime.now(UTC).isoformat(timespec="seconds"),
         "stage": stage,
         "shot_id": shot_id,
         "provider": provider,

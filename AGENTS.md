@@ -24,8 +24,11 @@ not just the film. A stranger must be able to clone the repo and run `make film`
 Each stage also runs alone: `python -m pipeline.<stage> [--shot s03]`.
 
 ## Rules every stage follows
-1. **Cache.** Key = SHA-256 of (stage, model, prompt, seed, params, hashes of upstream files).
-   Output path: `outputs/<stage>/<shot_id>-<hash8>.<ext>`. If the file exists, skip the call.
+1. **Cache.** Key = SHA-256 of (stage, model, prompt, seed, params, hashes of upstream files,
+   version). Output path: `outputs/<stage>/<shot_id>-<hash8>.<ext>`. If the file exists, skip the call.
+   Outputs made by local FFmpeg code have a version constant (e.g. `assemble.CACHE_VERSION`): bump it
+   when a code change alters that output. Version 0 adds nothing to the key.
+   `tests/test_cache_versions.py` fails when that code changes, as a reminder.
 2. **Log.** Every real model call appends one JSON line to `runs.jsonl` through
    `pipeline/common/log.py`: ts, stage, shot_id, provider, model, params, seed, attempt,
    status, latency_s, gpu_s, cost_equiv_usd, then run_id (one per command), git_sha and

@@ -53,7 +53,7 @@ def main() -> int:
     for accelerator in accelerators:
         print(f"-> {accelerator}", flush=True)
 
-        def call() -> Result[dict[str, Any]]:
+        def call(accelerator: str = accelerator) -> Result[dict[str, Any]]:  # bound now, not when called
             # The job's own outputs and log, kept per accelerator even when it fails.
             files = out.parent / f"{out.stem}-{accelerator}"
             # One job name per accelerator, so a push never collides with a job still queued elsewhere.

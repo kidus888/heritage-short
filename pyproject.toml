@@ -11,5 +11,27 @@ line-length = 120
 extend-exclude = [".venv", "outputs"]
 
 [tool.ruff.lint]
-# Pyflakes (unused or undefined names) and syntax errors. Widen this list as the code is cleaned up.
-select = ["E9", "F"]
+# pycodestyle errors and warnings, Pyflakes, bugbear (likely bugs), pyupgrade (Python 3.11 idioms)
+# and import order. Left out: rules about taste rather than bugs (comprehension style, pathlib-only).
+select = ["E", "W", "F", "B", "UP", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# A job script's text is part of the smoke-gpu cache key and of the job folder names, so a style-only
+# edit would push a new GPU job. Lint them for bugs, not for line length.
+"kaggle_jobs/*" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pipeline"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["pipeline", "tests"]
+strict = true
+# storyboard.json values are Any by nature; returning one from a typed helper is not a bug.
+warn_return_any = false
+
+[[tool.mypy.overrides]]
+# The tests use monkeypatch and fakes freely: check the calls they make, not their own signatures.
+module = ["tests.*", "conftest"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false

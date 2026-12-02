@@ -9,11 +9,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from conftest import LOG_SCHEMA_DOC, REQUIRED_LOG_FIELDS, log_errors
 
 from pipeline import keyframes, music, narration, shots
 from pipeline.common import config, storyboard
-
-from conftest import LOG_SCHEMA, REQUIRED_LOG_FIELDS, log_errors
 
 
 @pytest.fixture
@@ -46,7 +45,7 @@ def committed_log() -> list[dict[str, Any]]:
 
 
 def test_the_log_schema_requires_the_agents_md_fields() -> None:
-    assert LOG_SCHEMA.schema["required"] == list(REQUIRED_LOG_FIELDS)
+    assert LOG_SCHEMA_DOC["required"] == list(REQUIRED_LOG_FIELDS)
 
 
 def test_runs_log_lines_match_the_schema() -> None:

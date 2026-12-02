@@ -94,7 +94,11 @@ def test_flux_reports_api_errors(fake_keys: None, monkeypatch: pytest.MonkeyPatc
 def test_smoke_image_uses_the_shared_flux_client(monkeypatch: pytest.MonkeyPatch, runs_log: Path) -> None:
     # The smoke test must exercise the code keyframes.py uses, not a copy of it.
     sent: list[tuple[str, dict[str, Any]]] = []
-    monkeypatch.setattr(cloudflare, "flux", lambda model, fields, refs=(): sent.append((model, fields)) or JPEG)
+
+    def flux(model: str, fields: dict[str, Any], refs: Any = ()) -> bytes:
+        sent.append((model, fields))
+        return JPEG
+    monkeypatch.setattr(cloudflare, "flux", flux)
     written: list[Path] = []
     monkeypatch.setattr(smoke_test, "write_atomic", lambda path, data: written.append(path))
     cfg = smoke_test.load_settings()["image"]

@@ -33,7 +33,8 @@ def runs_log(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     return path
 
 
-LOG_SCHEMA = Draft202012Validator(json.loads((config.ROOT / "schema" / "runs.schema.json").read_text(encoding="utf-8")))
+LOG_SCHEMA_DOC: dict[str, Any] = json.loads((config.ROOT / "schema" / "runs.schema.json").read_text(encoding="utf-8"))
+LOG_SCHEMA = Draft202012Validator(LOG_SCHEMA_DOC)
 
 
 def log_errors(line: dict[str, Any]) -> list[str]:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -81,7 +82,7 @@ def check(doc: dict[str, Any]) -> tuple[list[str], list[str]]:
             errors.append(f"{s['id']}: narration.am has non-Ethiopic letters {''.join(foreign)}")
         if len(s["narration"]["en"]) > SUBTITLE_MAX_CHARS:
             warnings.append(f"{s['id']}: subtitle is {len(s['narration']['en'])} chars (> {SUBTITLE_MAX_CHARS})")
-    for prev, cur in zip(shots, shots[1:]):
+    for prev, cur in pairwise(shots):
         if prev["fallback"] == cur["fallback"]:
             warnings.append(f"{prev['id']}/{cur['id']}: same Ken Burns fallback twice in a row")
     if shots[0]["shot_size"] not in ("extreme wide", "wide"):

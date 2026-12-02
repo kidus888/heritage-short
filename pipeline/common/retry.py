@@ -4,8 +4,9 @@ from __future__ import annotations
 import random
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
 import requests
 
@@ -93,7 +94,8 @@ def call_with_retry(
     Status per line: "ok", "retry" (transient failure, another attempt follows) or "failed".
     Non-retryable errors (400, 401, 403, bad output) are re-raised at once.
     """
-    meta = dict(stage=stage, shot_id=shot_id, provider=provider, model=model, params=params, seed=seed)
+    meta: dict[str, Any] = dict(stage=stage, shot_id=shot_id, provider=provider, model=model, params=params,
+                                seed=seed)
     for attempt in range(1, max_attempts + 1):
         start = time.monotonic()
         try:

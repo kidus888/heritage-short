@@ -97,6 +97,14 @@ path = outputs/<stage>/<name>-<first 8 hex of key>.<ext>
   looks like a cache hit.
 - Old outputs are never overwritten: a new prompt gives a new hash and a new file, and reverting the
   edit finds the old file again.
+- **Code versions.** The key cannot see the code that turns the inputs into an output. Each output made
+  by local code has a version constant that goes into its key: `shots.KEN_BURNS_VERSION`,
+  `shots.RETIME_VERSION`, `keyframes.CONTACT_SHEET_VERSION`, `radio.CACHE_VERSION` and
+  `assemble.CACHE_VERSION` (the films). Version 0 adds nothing, so older keys are unchanged; bumping it
+  re-makes that output and nothing else. `tests/test_cache_versions.py` pins a fingerprint of the code
+  behind each one and fails when it changes, asking whether the output changes too. Model outputs have
+  no version: re-making them costs quota. `git_dirty` in `runs.jsonl` covers the other half: output made
+  from uncommitted code.
 
 **Upstream hashes chain the stages together.**
 - A keyframe's key includes the hashes of its reference images.

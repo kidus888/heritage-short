@@ -7,8 +7,9 @@ https://developers.cloudflare.com/changelog/post/2026-01-15-flux-2-klein-4b-work
 from __future__ import annotations
 
 import base64
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import requests
 

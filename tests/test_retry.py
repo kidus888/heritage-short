@@ -1,17 +1,16 @@
 """Retry and fallback (AGENTS.md rule 3), and that every attempt gets its own log line (rule 2)."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Callable
 
 import pytest
 import requests
+from conftest import REQUIRED_LOG_FIELDS, read_log
 
 from pipeline.common import config, retry
 from pipeline.common.retry import Result, RetriesExhausted, call_with_fallback, call_with_retry
-
-from conftest import REQUIRED_LOG_FIELDS, read_log
 
 
 class HTTPStatusError(Exception):
@@ -39,7 +38,7 @@ def scripted(*outcomes: object) -> Callable[[], Result[str]]:
 @pytest.fixture
 def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     slept: list[float] = []
-    monkeypatch.setattr(retry.time, "sleep", slept.append)
+    monkeypatch.setattr("pipeline.common.retry.time.sleep", slept.append)
     return slept
 
 

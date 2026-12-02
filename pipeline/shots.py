@@ -51,6 +51,10 @@ def keyframe(doc: dict[str, Any], shot: dict[str, Any]) -> Path:
 
 
 
+# Bump when the code that makes these clips changes them (see cache_key). Wan's own clips have no
+# version here: they come from the model, and re-making them costs GPU time.
+KEN_BURNS_VERSION = 0
+RETIME_VERSION = 0
 ENCODE = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-an"]
 
 
@@ -77,7 +81,8 @@ def ken_burns_filter(doc: dict[str, Any], shot: dict[str, Any]) -> str:
 def ken_burns(doc: dict[str, Any], shot: dict[str, Any]) -> Path:
     src = keyframe(doc, shot)
     vf = ken_burns_filter(doc, shot)
-    out = output_path(STAGE, f"{shot['id']}_kb", cache_key(STAGE, "ffmpeg zoompan", vf, None, {}, upstream=[src]), "mp4")
+    key = cache_key(STAGE, "ffmpeg zoompan", vf, None, {}, upstream=[src], version=KEN_BURNS_VERSION)
+    out = output_path(STAGE, f"{shot['id']}_kb", key, "mp4")
     if not out.exists():
         ffmpeg.write(["-i", str(src), "-vf", vf, "-frames:v", str(frames(doc, shot)), "-r", str(doc["meta"]["fps"]),
                       *ENCODE], out)
@@ -108,8 +113,8 @@ def wan_fitted(doc: dict[str, Any], shot: dict[str, Any], raw: Path) -> Path:
     vf = (f"setpts={factor:.5f}*PTS,framerate=fps={fps},"
           f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
           f"tpad=stop_mode=clone:stop_duration=1,format=yuv420p")
-    out = output_path(STAGE, f"{shot['id']}_wanfit", cache_key(STAGE, "ffmpeg retime", vf, None, {}, upstream=[raw]),
-                      "mp4")
+    key = cache_key(STAGE, "ffmpeg retime", vf, None, {}, upstream=[raw], version=RETIME_VERSION)
+    out = output_path(STAGE, f"{shot['id']}_wanfit", key, "mp4")
     if not out.exists():
         ffmpeg.write(["-i", str(raw), "-vf", vf, "-frames:v", str(n), "-r", str(fps), *ENCODE], out)
     return out
@@ -147,7 +152,8 @@ def run_wan(doc: dict[str, Any], only: str | None, attach: bool = False) -> int:
     k = p["kaggle"]
     payload = {
         "code": p["code"], "weights": p["weights"],
-        "params": {key: p[key] for key in ("size", "frame_num", "sample_steps", "fallback_max_area", "negative_prompt")},
+        "params": {key: p[key]
+                   for key in ("size", "frame_num", "sample_steps", "fallback_max_area", "negative_prompt")},
         "budget_s": k["timeout_s"] - 900,
         "shots": [{"id": s["id"], "prompt": wan_prompt(doc, s), "seed": s["seed"],
                    "image_b64": base64.b64encode(payload_jpeg(keyframe(doc, s))).decode()} for s in pending],

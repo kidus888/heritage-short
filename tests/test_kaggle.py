@@ -129,7 +129,7 @@ def test_still_queued_counts_as_refused(clock: SimpleNamespace, monkeypatch: pyt
 def test_a_cli_timeout_becomes_kaggle_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
     def hang(*args: Any, **kw: Any) -> None:
         raise subprocess.TimeoutExpired(cmd="kaggle", timeout=kw["timeout"])
-    monkeypatch.setattr(kaggle.subprocess, "run", hang)
+    monkeypatch.setattr("pipeline.common.kaggle.subprocess.run", hang)
     with pytest.raises(kaggle.KaggleTimeout, match="no answer in 300 s"):
         kaggle.cli("kernels", "status", f"user/{SLUG}")
 

@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from pipeline.common import cloudflare, config, ffmpeg, storyboard
 from pipeline.common.cache import cache_key, output_path, write_atomic
@@ -22,6 +23,7 @@ from pipeline.common.retry import Result, call_with_fallback
 STAGE = "keyframes"
 IMAGE_EXTS = {".jpg", ".png", ".webp"}
 CELL_W, CELL_H, COLS = 640, 352, 3  # contact sheet: keyframes at half size, three per row
+CONTACT_SHEET_VERSION = 0  # bump when contact_sheet() changes what it draws (see cache_key)
 
 
 def task(doc: dict[str, Any]) -> dict[str, Any]:
@@ -120,7 +122,8 @@ def generate(doc: dict[str, Any], req: Request) -> tuple[Path, float]:
 
 def contact_sheet(refs: list[Path], frames: list[Path]) -> Path:
     """References on the top row, then keyframes three per row, each with the 9:16 centre crop outlined."""
-    key = cache_key(STAGE, "ffmpeg", f"contact {CELL_W}x{CELL_H}x{COLS}", None, {}, upstream=refs + frames)
+    key = cache_key(STAGE, "ffmpeg", f"contact {CELL_W}x{CELL_H}x{COLS}", None, {}, upstream=refs + frames,
+                    version=CONTACT_SHEET_VERSION)
     out = output_path(STAGE, "contact", key, "jpg")
     if out.exists():
         return out

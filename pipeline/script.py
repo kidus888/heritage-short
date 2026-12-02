@@ -12,8 +12,9 @@ import argparse
 import copy
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from pipeline.common import config, gemini, storyboard
 from pipeline.common.cache import cache_key, output_path, write_atomic
