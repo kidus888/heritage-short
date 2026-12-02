@@ -5,6 +5,10 @@ PY := $(VENV)/bin/python
 
 .PHONY: help install lock smoke smoke-gpu validate draft narration radio keyframes shots shots-wan music assemble costs film
 
+# Stages share storyboard.json and outputs/, and `film` lists them without dependencies between
+# them, so `make -j` would run assemble alongside narration. Always run one target at a time.
+.NOTPARALLEL:
+
 help:
 	@echo "make install    create $(VENV) with Python $(PYTHON_VERSION) and the pinned requirements"
 	@echo "make lock       re-pin requirements.txt from requirements.in"
