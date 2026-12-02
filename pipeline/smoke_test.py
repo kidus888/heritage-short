@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from pathlib import Path
 from typing import Any, Callable
 
 from pipeline.common import cloudflare, config, gemini
@@ -23,10 +22,6 @@ def load_settings() -> dict[str, Any]:
     return json.loads((config.ROOT / "smoke.json").read_text(encoding="utf-8"))
 
 
-def relative(path: Path) -> str:
-    return str(path.relative_to(config.ROOT))
-
-
 def smoke_text(cfg: dict[str, Any]) -> Result[str]:
     client = gemini.client()
     models = [cfg["model"], *cfg.get("fallback_models", [])]
@@ -37,7 +32,7 @@ def smoke_text(cfg: dict[str, Any]) -> Result[str]:
         def call() -> Result[str]:
             r = gemini.generate_text(client, model, cfg["prompt"], params=cfg["params"], seed=cfg["seed"])
             write_atomic(out, (r.value + "\n").encode("utf-8"))
-            r.extra["output"] = relative(out)
+            r.extra["output"] = config.rel(out)
             return r
         return call
 
@@ -56,7 +51,7 @@ def smoke_tts(cfg: dict[str, Any]) -> Result[str]:
                                    style=params["style"], mime_type=params["mime_type"])
         write_atomic(out, r.value)
         summary = f"{r.extra['audio_s']:.2f} s, {r.extra.pop('format')}"
-        return Result(summary, r.cost_equiv_usd, extra={**r.extra, "output": relative(out)})
+        return Result(summary, r.cost_equiv_usd, extra={**r.extra, "output": config.rel(out)})
 
     return call_with_retry(call, stage=STAGE, shot_id="tts", provider=cfg["provider"],
                            model=cfg["model"], params=params, seed=cfg["seed"])
@@ -73,7 +68,7 @@ def smoke_image(cfg: dict[str, Any]) -> Result[str]:
         write_atomic(out, image)
         cost = config.flux_klein_cost(params["width"], params["height"])
         return Result(f"{params['width']}x{params['height']}, {len(image) // 1024} KiB", cost,
-                      extra={"output": relative(out), "bytes": len(image)})
+                      extra={"output": config.rel(out), "bytes": len(image)})
 
     return call_with_retry(call, stage=STAGE, shot_id="image", provider=cfg["provider"],
                            model=cfg["model"], params=params, seed=cfg["seed"])
@@ -104,7 +99,7 @@ def main() -> int:
         cost = "n/a" if r.cost_equiv_usd is None else f"${r.cost_equiv_usd:.6f}"
         print(f"   ok   {r.model}, attempt {r.attempt}, {r.latency_s:.1f} s, {cost}, {r.extra['output']}")
         print(f"        {r.value}")
-    print(f"{len(checks) - failed}/{len(checks)} providers ok; log: {relative(config.RUNS_LOG)}")
+    print(f"{len(checks) - failed}/{len(checks)} providers ok; log: {config.rel(config.RUNS_LOG)}")
     return 1 if failed else 0
 
 

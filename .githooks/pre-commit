@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks a commit that would publish a key or a private family detail (pipeline/privacy_check.py).
+# Turned on by `make hooks`. A false alarm can be skipped with `git commit --no-verify`.
+if [ ! -x .venv/bin/python ]; then
+    echo "privacy check: .venv is missing; run make install (or commit with --no-verify)" >&2
+    exit 1
+fi
+exec .venv/bin/python -m pipeline.privacy_check --staged

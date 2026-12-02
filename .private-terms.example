@@ -1,0 +1,8 @@
+# Copy to .private-terms (git-ignored) and list what must never be committed, one per line.
+# The pre-commit hook (make hooks) and make privacy block any file that contains one,
+# ignoring case for Latin letters. Lines starting with # are comments.
+#
+# Full names of family members, in English and Amharic spellings:
+# Firstname Fathersname Grandfathersname
+# Home or family addresses, phone numbers, a private email address:
+# someone@example.com

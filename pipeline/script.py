@@ -31,10 +31,6 @@ CODE_FILLED = {
 }
 
 
-def relative(path: Path) -> str:
-    return str(path.relative_to(config.ROOT))
-
-
 def load_config() -> dict[str, Any]:
     return json.loads(SCRIPT_CONFIG.read_text(encoding="utf-8"))
 
@@ -118,14 +114,14 @@ def run_text(task: dict[str, Any], prompt: str, *, shot_id: str, out: Path,
             if json_schema is not None:  # fail fast (no retry) on malformed JSON
                 text = json.dumps(json.loads(text), ensure_ascii=False, indent=2)
             write_atomic(out, (text + "\n").encode("utf-8"))
-            r.extra["output"] = relative(out)
+            r.extra["output"] = config.rel(out)
             return r
         return call
 
     r = call_with_fallback(make_call, models=models, stage=STAGE, shot_id=shot_id,
                            provider=task["provider"], params=task["params"], seed=task.get("seed"))
     cost = "n/a" if r.cost_equiv_usd is None else f"${r.cost_equiv_usd:.6f}"
-    print(f"called {r.model}: attempt {r.attempt}, {r.latency_s:.1f} s, {cost} -> {relative(out)}")
+    print(f"called {r.model}: attempt {r.attempt}, {r.latency_s:.1f} s, {cost} -> {config.rel(out)}")
 
 
 def draft(force: bool) -> int:
@@ -138,7 +134,7 @@ def draft(force: bool) -> int:
                     upstream=[notes_path, storyboard.SCHEMA])
     out = output_path(STAGE, "draft", key, "json")
     if out.exists():
-        print(f"cache hit: {relative(out)}")
+        print(f"cache hit: {config.rel(out)}")
     else:
         schema, field_notes = draft_schema(storyboard.load_schema())
         prompt = "Story notes:\n\n" + notes_path.read_text(encoding="utf-8")
@@ -153,7 +149,7 @@ def draft(force: bool) -> int:
         print(f"error {e}")
     target = storyboard.STORYBOARD
     if target.exists() and not force:
-        print(f"{target.name} exists and was not overwritten (use --force). Draft: {relative(out)}")
+        print(f"{target.name} exists and was not overwritten (use --force). Draft: {config.rel(out)}")
         return 1 if errors else 0
     storyboard.save(doc, target)
     print(f"wrote {target.name}: {len(doc['shots'])} shots, {storyboard.narration_syllables(doc)} Amharic syllables"
@@ -178,7 +174,7 @@ def translate(shot_id: str) -> int:
                     instructions + "\n\n" + prompt, task["seed"], task["params"])
     out = output_path(STAGE, shot_id, key, "txt")
     if out.exists():
-        print(f"cache hit: {relative(out)}")
+        print(f"cache hit: {config.rel(out)}")
     else:
         run_text(task, prompt, shot_id=shot_id, out=out, system=instructions)
     new = out.read_text(encoding="utf-8").strip()

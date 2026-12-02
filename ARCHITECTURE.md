@@ -76,12 +76,14 @@ before any picture) and `make costs` (rebuilds the tables in COSTS.md).
 
 | Module | Job |
 |---|---|
-| `config.py` | Repo paths, secrets from `.env` (python-dotenv), the list-price table behind `cost_equiv_usd`, and `scrub()`, which removes any secret value from text before it is printed or logged |
+| `config.py` | Repo paths, secrets from `.env` (python-dotenv), the list-price table behind `cost_equiv_usd`, `scrub()`, which removes any secret value from text before it is printed or logged, and `rel()`, the repo-relative path every stage prints and logs |
 | `storyboard.py` | load (schema check plus rules), save atomically, count syllables |
 | `cache.py` | `cache_key()`, `output_path()`, `write_atomic()` |
 | `log.py` | `log_call()`: one JSON line per real call |
 | `retry.py` | `call_with_retry()` (3 attempts, exponential backoff) and `call_with_fallback()` (next model) |
 | `gemini.py`, `cloudflare.py`, `kaggle.py` | one request per function, wrapped by `retry.py`. The request shapes come from the providers' docs, linked in each module |
+| `kaggle.py` (payload jobs) | `job_script()` puts a stage's settings on the runner's `PAYLOAD` line, `job_dir()` names the download folder after the script's hash, `run_job()` pushes or re-attaches and reads `result.json`. Used by `shots.py` and `music.py` |
+| `ffmpeg.py` | FFmpeg and ffprobe for the stages: `write()` (through a temporary file, so a failed run leaves no file for the cache to mistake), `run()`, `duration()`, `loudness()` (EBU R128, with true peak for the delivery checks) |
 
 ## Cache
 
@@ -142,8 +144,10 @@ this file.
 - When retries run out, `call_with_fallback()` tries the next model listed in the storyboard. This was
   needed: on 25 Nov Gemini 3.8 Flash returned 503 to every request and 3.6 Flash answered.
 - For video, the fallback is Ken Burns.
-- Kaggle jobs are not retried automatically, so a failure can't spend GPU quota twice. A job that is
-  still queued or running can be picked up again with `--attach`.
+- Kaggle jobs are not pushed again automatically, so a failure can't spend GPU quota twice. A push that
+  times out is never treated as refused, because the job may have started. While a job runs, up to 10
+  failed status checks in a row are tolerated (about 5 minutes); a failed output download is tried
+  3 times. A job that is still queued or running can be picked up again with `--attach`.
 
 ## Kaggle jobs
 

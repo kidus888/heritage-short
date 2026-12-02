@@ -16,6 +16,11 @@ ENV_FILE = ROOT / ".env"
 _SECRETS: dict[str, str] = {k: v.strip() for k, v in dotenv_values(ENV_FILE).items() if v and v.strip()}
 
 
+def rel(path: Path) -> str:
+    """A path inside the repo as printed and logged: relative, so no home folder ends up in runs.jsonl."""
+    return str(path.relative_to(ROOT))
+
+
 class MissingSecret(RuntimeError):
     pass
 
@@ -25,6 +30,11 @@ def secret(name: str) -> str:
     if name not in _SECRETS:
         raise MissingSecret(f"{name} is not set in {ENV_FILE} (see .env.example)")
     return _SECRETS[name]
+
+
+def has_secret(name: str) -> bool:
+    """Whether .env sets this key. For make doctor, which reports names only."""
+    return name in _SECRETS
 
 
 def scrub(text: str) -> str:

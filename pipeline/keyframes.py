@@ -11,12 +11,11 @@ in outputs/keyframes/ under its own hash.
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Callable
 
-from pipeline.common import cloudflare, config, storyboard
+from pipeline.common import cloudflare, config, ffmpeg, storyboard
 from pipeline.common.cache import cache_key, output_path, write_atomic
 from pipeline.common.retry import Result, call_with_fallback
 
@@ -31,10 +30,6 @@ def task(doc: dict[str, Any]) -> dict[str, Any]:
 
 def models(doc: dict[str, Any]) -> list[str]:
     return [task(doc)["model"], *task(doc)["fallback_models"]]
-
-
-def rel(path: Path) -> str:
-    return str(path.relative_to(config.ROOT))
 
 
 def tidy(text: str) -> str:
@@ -101,7 +96,7 @@ def generate(doc: dict[str, Any], req: Request) -> tuple[Path, float]:
     key = key_of(doc, req)
     cached = find(name, key)
     if cached is not None:
-        print(f"{name:<18} cache hit: {rel(cached)}")
+        print(f"{name:<18} cache hit: {config.rel(cached)}")
         return cached, 0.0
     t = task(doc)
 
@@ -111,15 +106,15 @@ def generate(doc: dict[str, Any], req: Request) -> tuple[Path, float]:
             out = output_path(STAGE, name, key, cloudflare.image_ext(image))
             write_atomic(out, image)
             cost = config.flux_klein_cost(fields["width"], fields["height"], len(refs))
-            return Result(out, cost, extra={"output": rel(out), "bytes": len(image),
-                                            "references": [rel(r) for r in refs]})
+            return Result(out, cost, extra={"output": config.rel(out), "bytes": len(image),
+                                            "references": [config.rel(r) for r in refs]})
         return call
 
     r = call_with_fallback(make_call, models=models(doc), stage=STAGE, shot_id=name,
                            provider=t["provider"], params=fields, seed=seed)
     cost = r.cost_equiv_usd or 0.0
     print(f"{name:<18} called {r.model}: attempt {r.attempt}, {r.latency_s:.1f} s, ${cost:.6f}, "
-          f"{len(refs)} ref(s) -> {rel(r.value)}")
+          f"{len(refs)} ref(s) -> {config.rel(r.value)}")
     return r.value, cost
 
 
@@ -141,18 +136,9 @@ def contact_sheet(refs: list[Path], frames: list[Path]) -> Path:
     n = len(refs) + len(frames)
     filters.append("".join(f"[c{i}]" for i in range(n))
                    + f"xstack=inputs={n}:layout={'|'.join(layout)}:fill=black,format=yuvj420p[out]")
-    tmp = out.with_name("tmp-" + out.name)
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
-    for path in refs + frames:
-        cmd += ["-i", str(path)]
-    cmd += ["-filter_complex", ";".join(filters), "-map", "[out]", "-frames:v", "1", "-update", "1",
-            "-q:v", "3", str(tmp)]
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode != 0:
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"ffmpeg failed ({result.returncode}): {result.stderr.strip()[-800:]}")
-    tmp.replace(out)
-    return out
+    inputs = [arg for path in refs + frames for arg in ("-i", str(path))]
+    return ffmpeg.write([*inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-frames:v", "1",
+                         "-update", "1", "-q:v", "3"], out)
 
 
 def run(only_shot: str | None, only_ref: str | None) -> int:
@@ -204,7 +190,7 @@ def run(only_shot: str | None, only_ref: str | None) -> int:
               f"10,000 free per day)")
     if only_shot is None and only_ref is None and not failed:
         sheet = contact_sheet([refs[c] for c in every], frames)
-        print(f"contact sheet: {rel(sheet)}\n  top row: {', '.join(every)}; then "
+        print(f"contact sheet: {config.rel(sheet)}\n  top row: {', '.join(every)}; then "
               f"{shots[0]['id']}-{shots[-1]['id']} left to right; white box = 9:16 crop")
     if failed:
         print(f"failed: {', '.join(failed)}")

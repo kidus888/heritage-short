@@ -59,7 +59,7 @@ def synthesize(client: genai.Client, doc: dict[str, Any], shot: dict[str, Any], 
             # Unknown keys in params raise a TypeError here instead of being silently ignored.
             r = gemini.generate_speech(client, model, text, **task["params"])
             write_atomic(out, r.value)
-            r.extra["output"] = str(out.relative_to(config.ROOT))
+            r.extra["output"] = config.rel(out)
             r.extra["syllables"] = storyboard.syllables(text)
             return r
         return call
@@ -68,7 +68,7 @@ def synthesize(client: genai.Client, doc: dict[str, Any], shot: dict[str, Any], 
                            provider=task["provider"], params=task["params"], seed=None)
     cost = "n/a" if r.cost_equiv_usd is None else f"${r.cost_equiv_usd:.6f}"
     print(f"{shot['id']}  called {r.model}: attempt {r.attempt}, {r.latency_s:.1f} s, {cost} "
-          f"-> {out.relative_to(config.ROOT)}")
+          f"-> {config.rel(out)}")
 
 
 def reject(out: Path) -> Path:
@@ -115,7 +115,7 @@ def run(shot_id: str | None, retake: bool) -> int:
     for shot in shots:
         out = wav_path(doc, shot)
         if out.exists() and not retake:
-            print(f"{shot['id']}  cache hit: {out.relative_to(config.ROOT)}")
+            print(f"{shot['id']}  cache hit: {config.rel(out)}")
         else:
             old = reject(out) if out.exists() else None
             try:
@@ -135,7 +135,7 @@ def run(shot_id: str | None, retake: bool) -> int:
                     shot["duration_s"] = None  # the old duration belonged to other text
                 continue
             if old is not None:
-                print(f"{shot['id']}  previous take kept as {old.relative_to(config.ROOT)}")
+                print(f"{shot['id']}  previous take kept as {config.rel(old)}")
         shot["duration_s"] = round(max(MIN_SHOT_S, wav_seconds(out) + TAIL_S), 2)
     if [s["duration_s"] for s in doc["shots"]] != before:
         storyboard.save(doc)
